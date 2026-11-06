@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AERS_LEVELS, AERS_MODULES } from '../../data/journeyData';
+import { assetUrl } from '../../utils/assetPath';
 import './LearningPathCTA.css';
 
 const STORAGE_KEY = 'aers_journey_progress_v4';
@@ -64,7 +65,7 @@ export function LearningPathCTA() {
       {/* Decorative Compass Graphic Asset in Top-Right Corner */}
       <div className="learning-cta-card__compass-wrap" aria-hidden="true">
         <img
-          src="/clock.png"
+          src={assetUrl('/clock.png')}
           alt=""
           className="learning-cta-card__compass-img"
         />
@@ -79,9 +80,6 @@ export function LearningPathCTA() {
           </div>
 
           <div className="learning-cta-card__module-info">
-            <span className="learning-cta-card__module-num">
-              Module {currentModule.id.toString().padStart(2, '0')}
-            </span>
             <h2 className="learning-cta-card__module-title">{currentModule.name}</h2>
           </div>
         </div>

@@ -10,6 +10,7 @@ import {
   INITIAL_STUDENTS, 
   calculateDepartmentSummaries 
 } from '../../data/facultyMockStudents';
+import { assetUrl } from '../../utils/assetPath';
 import './FacultyDashboard.css';
 
 type ActiveTab = 'overview' | 'at-risk' | 'stars' | 'ready' | 'directory';
@@ -273,7 +274,7 @@ export const FacultyDashboard: React.FC = () => {
       <header className="faculty-nav">
         <div className="nav-left">
           <div className="portal-brand">
-            <img src="/AERS_Officel_Logo.png" alt="AERS Official Logo" className="brand-logo-img" />
+            <img src={assetUrl('/AERS_Officel_Logo.png')} alt="AERS Official Logo" className="brand-logo-img" />
             <div className="brand-text">
               <h1>AERS Institution Dashboard</h1>
               <p>Learn • Prepare • Succeed • Institutional Portal</p>

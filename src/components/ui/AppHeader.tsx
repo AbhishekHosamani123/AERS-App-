@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Logo } from '../brand/Logo';
 import { Icon } from '../icons/Icon';
+import { assetUrl } from '../../utils/assetPath';
 import './AppHeader.css';
 
 export interface AppHeaderProps {
@@ -46,7 +47,7 @@ export function AppHeader({ unreadNotifs = 3, rightSlot, subtitle }: AppHeaderPr
               aria-label={`Notifications${unreadNotifs > 0 ? ` (${unreadNotifs} unread)` : ''}`}
               title="Notifications"
             >
-              <img src="/bell_icon.png" alt="Notifications" className="app-header__notif-bell-img" />
+              <img src={assetUrl('/bell_icon.png')} alt="Notifications" className="app-header__notif-bell-img" />
               {unreadNotifs > 0 && (
                 <span className="app-header__notif-count-badge">
                   {unreadNotifs > 99 ? '99+' : unreadNotifs}

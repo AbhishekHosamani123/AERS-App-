@@ -28,21 +28,21 @@ export function SettingsScreen() {
           <ToggleRow
             icon="bell"
             label="Push notifications"
-            hint="Trip reminders & updates"
+            hint="Lectures, evidence & journey updates"
             checked={settings.notifications}
             onChange={(v) => updateSetting('notifications', v)}
           />
           <ToggleRow
             icon="offer"
-            label="Offers & deals"
-            hint="Coupons and sale alerts"
+            label="Announcements"
+            hint="Events, workshops & news"
             checked={settings.offersAlerts}
             onChange={(v) => updateSetting('offersAlerts', v)}
           />
           <ToggleRow
             icon="pin"
-            label="Trip alerts"
-            hint="Departure delays & bus location"
+            label="Journey alerts"
+            hint="Level unlocks & assessment reminders"
             checked={settings.tripAlerts}
             onChange={(v) => updateSetting('tripAlerts', v)}
           />
@@ -71,14 +71,26 @@ export function SettingsScreen() {
           <div className="settings__row">
             <Icon name="info" size={18} />
             <span>Version</span>
-            <small>1.0.0 (prototype)</small>
+            <small>{BRAND.APP_VERSION}</small>
           </div>
           <div className="settings__row">
-            <Icon name="bus" size={18} />
+            <Icon name="grid" size={18} />
             <span>App</span>
             <small>{BRAND.APP_NAME}</small>
           </div>
         </section>
+
+        <button
+          className="settings__logout settings__row--danger"
+          onClick={() => {
+            if (!window.confirm('Clear all locally stored app data (progress, drafts, preferences)?')) return;
+            localStorage.clear();
+            showToast('Local data cleared', 'success');
+            setTimeout(() => window.location.reload(), 600);
+          }}
+        >
+          <Icon name="trash" size={17} /> Clear local data
+        </button>
 
         <button
           className="settings__logout"

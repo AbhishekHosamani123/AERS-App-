@@ -22,6 +22,17 @@ export const MODULE_6_LESSONS: Record<number, LessonData> = {
     xpReward: 150,
     durationMin: 60,
     framework: 'READY: Research → Evidence → Answer Structurally → Demonstrate Professionally + Safe Recruitment Awareness',
+    // Practical Worksheet activities — verbatim from M6 L1 worksheet (Activity 1-8)
+    worksheetFields: [
+      { id: 1, labelEn: 'Learner, role, organisation and opportunity details' },
+      { id: 2, labelEn: 'Organisation research and source record' },
+      { id: 3, labelEn: 'Job-description analysis' },
+      { id: 4, labelEn: 'Six or more requirement-evidence mappings' },
+      { id: 5, labelEn: 'Interview evidence bank and résumé consistency check' },
+      { id: 6, labelEn: 'Physical, video and telephone logistics checklist' },
+      { id: 7, labelEn: 'Three interviewer questions and recruitment-safety check' },
+      { id: 8, labelEn: 'Self-review, human feedback and revision plan' },
+    ],
     specification: {
       purpose: 'Help learners prepare for interviews using the READY framework, verified job descriptions, organisation/role research, requirement-to-evidence mapping, and safe recruitment awareness.',
       outcomes: [
@@ -334,6 +345,16 @@ export const MODULE_6_LESSONS: Record<number, LessonData> = {
     xpReward: 200,
     durationMin: 60,
     framework: 'PRESENT: Identity→Relevant Background→Evidence→Strengths→Transition; STAR: Situation→Task→Action→Result; REAL for improvement areas',
+    // Practical Worksheet activities — verbatim from M6 L2 worksheet (Activity 1-7)
+    worksheetFields: [
+      { id: 1, labelEn: 'PRESENT self-introduction builder and 60-90 second draft' },
+      { id: 2, labelEn: 'Eleven-question HR Answer Bank' },
+      { id: 3, labelEn: 'Strength-evidence and REAL improvement response' },
+      { id: 4, labelEn: 'Six-story STAR bank' },
+      { id: 5, labelEn: 'Gap, setback, limited-experience, salary and availability responses' },
+      { id: 6, labelEn: 'Three recorded or observed practice responses' },
+      { id: 7, labelEn: 'Self-review, facilitator feedback and revisions' },
+    ],
     specification: {
       purpose: 'Help learners answer HR and behavioural questions using PRESENT for self-presentation, STAR for behavioural stories, and REAL for improvement areas.',
       outcomes: [
@@ -675,6 +696,19 @@ export const MODULE_6_LESSONS: Record<number, LessonData> = {
     xpReward: 200,
     durationMin: 60,
     framework: 'CLEAR: Clarify→Lead→Explain→Apply→Review; SOLVE: Verify policy/authority/evidence/risk + Reasoning/Honesty/Interaction demonstration',
+    // Practical Worksheet activities — verbatim from M6 L3 worksheet (Activity 1-10)
+    worksheetFields: [
+      { id: 1, labelEn: 'Role-requirement analysis' },
+      { id: 2, labelEn: 'Five technical-knowledge questions' },
+      { id: 3, labelEn: 'Five applied or role-based questions' },
+      { id: 4, labelEn: 'Five situational or troubleshooting questions' },
+      { id: 5, labelEn: 'Five CLEAR Answer Banks' },
+      { id: 6, labelEn: 'Five SOLVE Scenario Banks' },
+      { id: 7, labelEn: 'Technical demonstration or case' },
+      { id: 8, labelEn: 'Unknown-question response and think-aloud practice' },
+      { id: 9, labelEn: 'Source, safety, privacy and authority verification' },
+      { id: 10, labelEn: 'Three practice responses, self-review and facilitator feedback' },
+    ],
     specification: {
       purpose: 'Help learners answer technical, role-based and situational questions using CLEAR for technical reasoning and SOLVE for situational judgement.',
       outcomes: [
@@ -1002,6 +1036,19 @@ export const MODULE_6_LESSONS: Record<number, LessonData> = {
     xpReward: 250,
     durationMin: 75,
     framework: 'READY + EQUIP preparation + Human-led Mock (HR/behavioural/role-specific/situational/candidate) + KEEP-IMPROVE-ACT feedback loop → Final Verification',
+    // Practical Worksheet activities — verbatim from M6 L4 worksheet (Activity 1-10)
+    worksheetFields: [
+      { id: 1, labelEn: 'Learner, target role, interview mode and assessor details' },
+      { id: 2, labelEn: 'Participation and recording consent or approved alternative' },
+      { id: 3, labelEn: 'READY interview-readiness checklist' },
+      { id: 4, labelEn: 'Interviewer question plan and minimum coverage' },
+      { id: 5, labelEn: 'Live mock-interview record' },
+      { id: 6, labelEn: 'Communication and evidence-consistency record' },
+      { id: 7, labelEn: 'Final five-criterion human-assessment rubric' },
+      { id: 8, labelEn: 'KEEP-IMPROVE-ACT improvement plan' },
+      { id: 9, labelEn: 'Mandatory-revision and reassessment records' },
+      { id: 10, labelEn: 'Responsible-AI declaration and final portfolio verification' },
+    ],
     specification: {
       purpose: 'Help learners complete a human-led mock interview (HR, behavioural, role-specific, situational, candidate questions), receive KEEP-IMPROVE-ACT feedback, capture corrections, and earn the Verified Interview Readiness Portfolio V2.',
       outcomes: [

@@ -9,6 +9,14 @@ export const BRAND = {
   APP_NAME: 'AERS',
   APP_TAGLINE: 'Learn • Prepare • Succeed',
   APP_LOGO_MARK: 'aers', // glyph used by the <Logo /> component
+  APP_VERSION: '1.3.0',
+
+  /**
+   * Content-review switch: when true, every journey chapter/level is open
+   * regardless of sequential progression (used for reviewing all lesson
+   * content). Set to false to restore the normal level-by-level unlocking.
+   */
+  UNLOCK_ALL_CONTENT: true,
 
   // Brand palette (single source of truth for the design tokens).
   PRIMARY_COLOR: '#0066F5',

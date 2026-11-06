@@ -102,6 +102,13 @@ export interface LessonData {
     guardrails: string[];
     closingCommitmentTemplate: string;
   };
+
+  /**
+   * Official Practical Worksheet activities (verbatim activity headers from the
+   * module content masters). Levels 9-24 render these as labelled fields instead
+   * of a generic free-text draft. `labelKn` falls back to `labelEn`.
+   */
+  worksheetFields?: { id: number; labelEn: string; labelKn?: string }[];
 }
 
 export const MODULE_1_LESSONS: Record<number, LessonData> = {

@@ -325,7 +325,7 @@
 
 .lvl1-hero-milestone__pill-row {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
 }
 

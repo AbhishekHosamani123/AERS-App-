@@ -5,6 +5,7 @@ import { AppHeader } from '../components/ui/AppHeader';
 import { LearningPathCTA } from '../components/journey/LearningPathCTA';
 import { LeaderboardPodium } from '../components/leaderboard/LeaderboardPodium';
 import { useAuth } from '../state/authStore';
+import { assetUrl } from '../utils/assetPath';
 import { fetchNotifications, markNotifRead, useNotifications, useUnreadNotificationsCount } from '../state/notificationStore';
 import { showToast } from '../state/toastStore';
 import type { AppNotification } from '../types';
@@ -103,7 +104,7 @@ export function HomeScreen() {
           <h1 className="home__greeting-title">
             Good morning, {userName} <span className="home__greeting-wave">👋</span>
           </h1>
-          <p className="home__greeting-sub">Where would you like to travel today?</p>
+          <p className="home__greeting-sub">What will you learn today?</p>
         </div>
 
         {/* 3. AERS Navigation Shortcuts (Compact, Clean, Minimal) */}
@@ -140,7 +141,7 @@ export function HomeScreen() {
                     </>
                   )}
                   <img
-                    src={t.iconImg}
+                    src={assetUrl(t.iconImg)}
                     alt={t.label}
                     className={`home__svctab-img ${t.id === 'leaderboard' ? 'home__svctab-img--leaderboard' : ''} ${isPressed ? 'is-popping' : ''}`}
                   />

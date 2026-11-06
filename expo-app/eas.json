@@ -1,0 +1,32 @@
+{
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_WEB_URL": "https://aers-app.vercel.app"
+      }
+    },
+    "production-android": {
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production-ios": {
+      "distribution": "store"
+    },
+    "production": {
+      "extends": "preview"
+    }
+  },
+  "submit": {
+    "production-ios": {
+      "ios": {
+        "appleId": "amoghphadnis20@gmail.com",
+        "ascAppId": "FILL-IN-AFTER-APP-RECORD-CREATED"
+      }
+    }
+  }
+}

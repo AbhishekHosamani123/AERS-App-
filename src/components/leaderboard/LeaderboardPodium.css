@@ -579,6 +579,22 @@
   display: block;
 }
 
+/* Initials fallback (same footprint as the <img> it replaces) */
+.avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1769e8 0%, #0b5cc4 100%);
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  user-select: none;
+}
+
+.podium-avatar-img.avatar-fallback { font-size: 21px; }
+.row-avatar-img.avatar-fallback { font-size: 11px; }
+.modal-avatar-img.avatar-fallback { font-size: 25px; }
+
 /* Rank Pills */
 .podium-rank-pill {
   font-size: 9.5px;

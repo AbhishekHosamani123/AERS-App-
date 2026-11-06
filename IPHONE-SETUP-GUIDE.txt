@@ -1,0 +1,52 @@
+AERS — HOW TO INSTALL ON iPHONE (for your client / students)
+============================================================
+
+The AERS Android file (.apk) CANNOT be installed on an iPhone — Apple does not
+allow Android installation files on any iPhone. For iPhone users, AERS ships as
+an installable Web App: it shows the AERS icon on the Home Screen, opens
+full-screen like a native app, and works OFFLINE after the first open.
+
+STEP-BY-STEP (takes under 1 minute)
+-----------------------------------
+1. Host the "web-app" folder online — do this ONCE.
+   • Go to https://app.netlify.com/drop in any browser.
+   • Drag the "web-app" FOLDER (inside this package) into the page.
+   • You instantly get a public link like https://aers-app.netlify.app
+     (you can rename the subdomain in Netlify's site settings).
+
+2. Send the link to the client / students (WhatsApp, SMS, email).
+
+3. On the iPhone the student should:
+   • Open the link in SAFARI.
+   • Tap the Share button (the square with the arrow).
+   • Choose "Add to Home Screen".
+   • Confirm "Add".
+
+   The AERS icon (official AERS logo) then appears on the Home Screen and
+   opens full-screen, exactly like a native app — no App Store account,
+   no Apple Developer Program needed for the student.
+
+4. FIRST OPEN — IMPORTANT:
+   • Open the app once with internet. This one-time visit saves the whole
+     app onto the phone (about 23 MB).
+   • After that the app works OFFLINE — Home, Journey, Lessons, Quizzes,
+     Account, progress: everything keeps working without internet, just
+     like the Android APK.
+
+WHAT NEEDS INTERNET
+-------------------
+• The FIRST open only (to install/save the app).
+• Lesson videos always stream when online. If a video is not available
+  offline, the lesson shows its built-in text/transcript version
+  automatically — students can always continue.
+
+ALSO WORKS ON ANDROID
+---------------------
+• The same hosted link can be added to the Home Screen on any Android
+  phone. Android users who want the full offline app can instead install
+  the shared file: AERS-v1.2.0.apk.
+
+WHAT'S INSIDE THIS PACKAGE
+--------------------------
+web-app/                 the complete AERS web application (upload this folder)
+IPHONE-SETUP-GUIDE.txt   this guide

@@ -384,10 +384,17 @@
   background: #d4eaf7;
 }
 
+/* Sizing wrapper that reserves the SCALED canvas height (transform doesn't affect layout) */
+.journey-scale {
+  position: relative;
+  overflow: hidden;
+}
+
 .journey-canvas {
   position: relative;
   margin: 0 auto;
-  background-image: url('/new_journey_baground.png');
+  transform-origin: top center;
+  background-image: url('../assets/new_journey_baground.png');
   background-size: 100% 100%;
   background-position: center top;
   background-repeat: no-repeat;
@@ -656,7 +663,7 @@
 
 .journey-mod-banner__name {
   font-family: var(--font-brand, 'Outfit', 'Inter', system-ui, sans-serif);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #0f172a;
   line-height: 1.2;

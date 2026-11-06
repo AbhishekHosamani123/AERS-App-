@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import '../design/tokens.css';
 import '../design/global.css';
 import { AppShell } from './AppShell';
@@ -28,6 +28,13 @@ import { FacultyDashboard } from '../screens/faculty/FacultyDashboard';
 import './fonts.css';
 
 /**
+ * Inside the Android APK the app is served from file:///android_asset/www/,
+ * where history-based paths cannot work. Use hash routing only in that
+ * environment; the deployed web app keeps clean BrowserRouter URLs.
+ */
+const Router = window.location.protocol === 'file:' ? HashRouter : BrowserRouter;
+
+/**
  * Mobile App Layout wrapper: Constrains only the student mobile app
  * to the phone frame viewport on desktop, full-bleed on mobile devices.
  */
@@ -41,7 +48,7 @@ const StudentAppShellLayout = () => {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Router>
       <Routes>
         {/* ========================================================= */}
         {/* COLLEGE FACULTY / PRINCIPAL / HOD WEB ANALYTICS DASHBOARD */}
@@ -105,6 +112,20 @@ createRoot(document.getElementById('root')!).render(
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </Router>
   </StrictMode>
 );
+
+/* ============================================================
+   Offline shell for the installed web app (PWA).
+   - Skip on localhost (dev server must stay cache-free) and inside
+     the Android APK (file:// has no service worker anyway).
+   - Registration failure is non-fatal (older browsers).
+   ============================================================ */
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      /* offline not available — app still works fully online */
+    });
+  });
+}

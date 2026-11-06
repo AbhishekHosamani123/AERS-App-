@@ -12,6 +12,7 @@ import { Sheet } from '../components/ui/Sheet';
 import { TextField } from '../components/ui/TextField';
 import { Icon, type IconName } from '../components/icons/Icon';
 import { BRAND, BRAND_COPY } from '../branding/brand';
+import { assetUrl } from '../utils/assetPath';
 import { useAuth, updateProfile } from '../state/authStore';
 import { showToast } from '../state/toastStore';
 import { PassportProgressCard } from '../components/passport/PassportProgressCard';
@@ -101,20 +102,6 @@ export function AccountScreen() {
           <Icon name="edit" size={16} />
         </button>
       </header>
-      <div className="account__stats">
-        <div>
-          <strong>78%</strong>
-          <span>Readiness</span>
-        </div>
-        <div>
-          <strong>12 verified</strong>
-          <span>Skills</span>
-        </div>
-        <div>
-          <strong>18 submitted</strong>
-          <span>Evidence</span>
-        </div>
-      </div>
 
       <div className="account__scroll">
         {/* Passport card (horizontal 3-part composition: Left Profile · Center/Right Info · Right Decoration) */}
@@ -185,7 +172,7 @@ export function AccountScreen() {
               />
             </svg>
             <img
-              src="/students/student1.jpg"
+              src={assetUrl('/students/student1.jpg')}
               alt="Krishna Profile"
               className="account__passport-avatar-img"
             />
@@ -213,14 +200,7 @@ export function AccountScreen() {
         {/* Career & Readiness Hub */}
         <section className="account__group" aria-label="Career & Readiness">
           <h2 className="account__grouptitle">Career & Readiness</h2>
-          {/* 1. Personal information (on top) */}
-          <MenuRow
-            icon="user"
-            label="Personal information"
-            hint={`${displayName} · +91 ${session.phone}`}
-            onClick={() => setEditOpen(true)}
-          />
-          {/* 2. Resume builder */}
+          {/* 1. Resume builder */}
           <MenuRow
             customIcon={
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -344,17 +324,6 @@ export function AccountScreen() {
             label="Report issue"
             hint="Student helpdesk & support"
             onClick={() => navigate('/help')}
-          />
-          {/* Clear local data */}
-          <MenuRow
-            icon="trash"
-            label="Clear local data"
-            danger
-            onClick={() => {
-              localStorage.clear();
-              showToast('Local data cleared', 'success');
-              setTimeout(() => window.location.reload(), 600);
-            }}
           />
         </section>
 
@@ -674,7 +643,7 @@ function MenuRow({
         {customIcon ? customIcon : icon ? <Icon name={icon} size={18} /> : null}
       </span>
       <span className="menurow__label">
-        {label}
+        <span className="menurow__label-text">{label}</span>
         {badge && (
           <sup className={`menurow__badge ${badgeColor ? `menurow__badge--${badgeColor}` : ''}`}>
             {badge}

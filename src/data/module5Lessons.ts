@@ -130,6 +130,17 @@ export const MODULE_5_LESSONS: Record<number, LessonData> = {
     xpReward: 150,
     durationMin: 60,
     framework: 'Professional Conduct: Punctual · Prepared · Respectful + Policies · Role Boundaries · Attendance · Dress · Safety',
+    // "Practice and Evidence Activity" 8-field template — verbatim from M5 L1 worksheet
+    worksheetFields: [
+      { id: 1, labelEn: 'Scenario or task' },
+      { id: 2, labelEn: 'People and roles involved' },
+      { id: 3, labelEn: 'Expected standard or policy' },
+      { id: 4, labelEn: 'My proposed action' },
+      { id: 5, labelEn: 'Communication or escalation required' },
+      { id: 6, labelEn: 'Risk, confidentiality or safety check' },
+      { id: 7, labelEn: 'Evidence of completion' },
+      { id: 8, labelEn: 'Self-review and correction' },
+    ],
     specification: {
       purpose: 'Help learners demonstrate punctual, prepared, respectful conduct and apply workplace policies, role boundaries, and safety awareness.',
       outcomes: [
@@ -324,6 +335,17 @@ export const MODULE_5_LESSONS: Record<number, LessonData> = {
     xpReward: 150,
     durationMin: 60,
     framework: 'Teamwork: Clear Roles → Listening → Respectful Disagreement → Dep. Accountability + Professional Email (SUBJECT)',
+    // "Practice and Evidence Activity" 8-field template — verbatim from M5 L2 worksheet
+    worksheetFields: [
+      { id: 1, labelEn: 'Scenario or task' },
+      { id: 2, labelEn: 'People and roles involved' },
+      { id: 3, labelEn: 'Expected standard or policy' },
+      { id: 4, labelEn: 'My proposed action' },
+      { id: 5, labelEn: 'Communication or escalation required' },
+      { id: 6, labelEn: 'Risk, confidentiality or safety check' },
+      { id: 7, labelEn: 'Evidence of completion' },
+      { id: 8, labelEn: 'Self-review and correction' },
+    ],
     specification: {
       purpose: 'Help learners collaborate in cross-functional teams with clear roles, listening, respectful disagreement, and professional communication.',
       outcomes: [
@@ -518,6 +540,17 @@ export const MODULE_5_LESSONS: Record<number, LessonData> = {
     xpReward: 200,
     durationMin: 60,
     framework: 'Task Ownership: Requirement → Planning → Risk Communication → Ownership → Escalation Judgement',
+    // "Practice and Evidence Activity" 8-field template — verbatim from M5 L3 worksheet
+    worksheetFields: [
+      { id: 1, labelEn: 'Scenario or task' },
+      { id: 2, labelEn: 'People and roles involved' },
+      { id: 3, labelEn: 'Expected standard or policy' },
+      { id: 4, labelEn: 'My proposed action' },
+      { id: 5, labelEn: 'Communication or escalation required' },
+      { id: 6, labelEn: 'Risk, confidentiality or safety check' },
+      { id: 7, labelEn: 'Evidence of completion' },
+      { id: 8, labelEn: 'Self-review and correction' },
+    ],
     specification: {
       purpose: 'Help learners own tasks end-to-end: from requirement clarity through planning, risk communication, ownership, and escalation judgement.',
       outcomes: [
@@ -712,6 +745,17 @@ export const MODULE_5_LESSONS: Record<number, LessonData> = {
     xpReward: 250,
     durationMin: 75,
     framework: 'Feedback: Receive → Confirm → Correct → Capture + Ethics/Safety + Continuous Improvement (Action Plan 11-field + Commitment)',
+    // "Practice and Evidence Activity" 8-field template — verbatim from M5 L4 worksheet
+    worksheetFields: [
+      { id: 1, labelEn: 'Scenario or task' },
+      { id: 2, labelEn: 'People and roles involved' },
+      { id: 3, labelEn: 'Expected standard or policy' },
+      { id: 4, labelEn: 'My proposed action' },
+      { id: 5, labelEn: 'Communication or escalation required' },
+      { id: 6, labelEn: 'Risk, confidentiality or safety check' },
+      { id: 7, labelEn: 'Evidence of completion' },
+      { id: 8, labelEn: 'Self-review and correction' },
+    ],
     specification: {
       purpose: 'Help learners receive feedback without defensiveness, confirm correction, uphold ethics/safety, and commit to a Workplace Action Plan for continuous improvement.',
       outcomes: [

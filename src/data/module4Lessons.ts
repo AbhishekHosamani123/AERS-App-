@@ -22,6 +22,14 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
     xpReward: 150,
     durationMin: 60,
     framework: 'UPSV: Understand → Plan → Solve → Verify + Time/Attempt Strategy: Solve now / Skip / Mark for return',
+    // Worked-example evidence field — verbatim from M4 "Your evidence is the working process, not only the selected answer"
+    worksheetFields: [
+      { id: 1, labelEn: 'The exact requirement I worked on (read the exact requirement)' },
+      { id: 2, labelEn: 'The safe method I selected and why' },
+      { id: 3, labelEn: 'My step-by-step working (show the working)' },
+      { id: 4, labelEn: 'My verification step explained (verify before moving)' },
+      { id: 5, labelEn: 'What my evidence shows (the working process, not only the selected answer)' },
+    ],
     specification: {
       purpose: 'Help learners understand why aptitude is tested and apply the UPSV method with disciplined time and attempt strategy.',
       outcomes: [
@@ -344,6 +352,15 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
     xpReward: 200,
     durationMin: 60,
     framework: 'Quantitative Key Relationships: Percentages (×/100), Ratios (a:b), Averages (sum/count) + Verification: 10%/50% benchmarks',
+    // Worked-example evidence fields — verbatim phrases from M4 Lesson 2 script ("Translate words into quantities…")
+    worksheetFields: [
+      { id: 1, labelEn: 'Words translated into quantities, relationships and units' },
+      { id: 2, labelEn: 'Method selected (percentages ×/100, ratios a:b, averages sum/count)' },
+      { id: 3, labelEn: 'My estimate before calculating' },
+      { id: 4, labelEn: 'Clear step-by-step working' },
+      { id: 5, labelEn: 'Reasonableness check of the final value' },
+      { id: 6, labelEn: 'My verification step explained (10%/50% benchmark or recompute)' },
+    ],
     specification: {
       purpose: 'Help learners master quantitative foundations — percentages, ratios, averages — with UPSV worked practice and verification habits.',
       outcomes: [
@@ -662,6 +679,15 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
     xpReward: 200,
     durationMin: 60,
     framework: 'Logical: Series differences / n(n+1) patterns; Verbal: Closest meaning / Context usage + UPSV + Time/Confidence tracking',
+    // Worked-example evidence fields — verbatim phrases from M4 Lesson 3 script ("state the pattern or condition…")
+    worksheetFields: [
+      { id: 1, labelEn: 'Logical: the pattern or condition I stated before choosing' },
+      { id: 2, labelEn: 'Verbal: the sentence/passage information I used (only supported information)' },
+      { id: 3, labelEn: 'My worked example record (step by step)' },
+      { id: 4, labelEn: 'Assumption check: where I avoided replacing evidence with assumption' },
+      { id: 5, labelEn: 'Time and confidence log for this attempt' },
+      { id: 6, labelEn: 'My verification step explained' },
+    ],
     specification: {
       purpose: 'Help learners apply logical reasoning (series, patterns, deduction) and verbal reasoning (vocabulary, closest meaning) using UPSV with time and confidence tracking.',
       outcomes: [
@@ -959,7 +985,20 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
     tagline: 'Turn every error into a targeted 7-day action — then prove improvement.',
     xpReward: 250,
     durationMin: 75,
-    framework: 'First-pass/Return timing + Error Classification (5 types) + Root-Cause Log + Personal 7-Day Plan + Controlled Reassessment',
+    framework: 'First-pass/Return timing + Error Classification (7 types) + Root-Cause Log + Personal 7-Day Plan + Controlled Reassessment',
+    // Field labels from M4 sections 12–14: Error Classification & Root-Cause Log, Timed Assessment Record, Personal Test Strategy
+    worksheetFields: [
+      { id: 1, labelEn: 'Error classification (concept / method / calculation-execution / reading-instruction / time decision / guessing-elimination / answer transfer)' },
+      { id: 2, labelEn: 'Root cause and corrective response for each frequent error' },
+      { id: 3, labelEn: 'Timed assessment record — attempted / correct / incorrect / not attempted per section' },
+      { id: 4, labelEn: 'Accuracy (correct ÷ attempted) and attempt rate (attempted ÷ total)' },
+      { id: 5, labelEn: 'Average time per attempted item' },
+      { id: 6, labelEn: 'Highest-frequency error type and items lost to poor time decisions' },
+      { id: 7, labelEn: 'My section attempt order and first-pass time limit per item' },
+      { id: 8, labelEn: 'When I will mark and return / when I will skip' },
+      { id: 9, labelEn: 'Verification method + top two concept priorities to correct' },
+      { id: 10, labelEn: 'Seven-day practice plan (day · topic/error type · practice set · accuracy target · review action)' },
+    ],
     specification: {
       purpose: 'Help learners convert timed performance into classified errors, root causes, and a personal 7-day improvement plan with controlled reassessment.',
       outcomes: [
@@ -993,19 +1032,21 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
           body: 'Run a timed set: first pass solves all "Solve now" items; return pass revisits "Marked" items with remaining time. Log per item: time taken, confidence (H/M/L), and decision. This timing record shows whether you manage time or time manages you.',
         },
         {
-          heading: '2. Error classification: 5 types',
-          body: 'Classify every wrong answer by type:',
+          heading: '2. Error classification: 7 types',
+          body: 'Classify every wrong answer by the Root-Cause Log types required by your content master:',
           bulletList: [
-            'Misread: answered a question that was not asked (underline error).',
-            'Method: chose wrong formula or pattern (plan error).',
-            'Arithmetic: calculation slip despite correct method (execution error).',
-            'Time: ran out or rushed without verification (strategy error).',
-            'Verification: solved correctly but marked wrong option or skipped check.',
+            'Concept gap: underlying rule or relationship not understood — relearn the concept and solve graded examples.',
+            'Method selection: concept known but unsuitable method chosen — compare methods and record selection cue.',
+            'Calculation/execution: correct plan but arithmetic, copying or step error — slow down the critical step and verify.',
+            'Reading/instruction: missed condition, unit, negative word or asked quantity — underline the requirement and restate the task.',
+            'Time decision: stayed too long or skipped a feasible item — practise first-pass threshold decisions.',
+            'Guessing/elimination: selected without sufficient basis — record elimination logic or leave unanswered per the rules.',
+            'Answer transfer: correct work but wrong option or record — use a final review and item-number check.',
           ],
         },
         {
           heading: '3. Root-cause log: why did it happen?',
-          body: 'For each error type, ask why. Misread → did you underline the ask? Method → did you write a plan line? Arithmetic → did you write each step? Time → did you triage in 15 seconds? Verification → did you sanity-check? The root cause determines the fix — not just "practise more" but practise the specific habit.',
+          body: 'For each error type, apply the corrective response from the Root-Cause Log and record the underlying habit — concept, method, calculation, reading, time or guessing. The root cause determines the fix — not just "practise more" but practise the specific habit.',
         },
         {
           heading: '4. 7-day improvement plan and controlled reassessment',
@@ -1018,14 +1059,16 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
           body: 'ಸಮಯದ ಸೆಟ್ ನಡೆಸಿ: ಮೊದಲ ಸುತ್ತು ಎಲ್ಲಾ "ಈಗ ಪರಿಹರಿಸಿ" ಐಟಂಗಳನ್ನು ಪರಿಹರಿಸುತ್ತದೆ; ಹಿಂತಿರುಗುವ ಸುತ್ತು ಉಳಿದ ಸಮಯದೊಂದಿಗೆ "ಗುರುತಿಸಿದ" ಐಟಂಗಳನ್ನು ಮತ್ತೆ ಭೇಟಿ ನೀಡುತ್ತದೆ.',
         },
         {
-          heading: '2. ದೋಷ ವರ್ಗೀಕರಣ: 5 ಪ್ರಕಾರಗಳು',
-          body: 'ಪ್ರತಿ ತಪ್ಪು ಉತ್ತರವನ್ನು ಪ್ರಕಾರದಿಂದ ವರ್ಗೀಕರಿಸಿ:',
+          heading: '2. ದೋಷ ವರ್ಗೀಕರಣ: 7 ಪ್ರಕಾರಗಳು',
+          body: 'ಪ್ರತಿ ತಪ್ಪು ಉತ್ತರವನ್ನು ಮೂಲ ಕಾರಣ ಲಾಗ್‌ನ ಪ್ರಕಾರಗಳಿಂದ ವರ್ಗೀಕರಿಸಿ:',
           bulletList: [
-            'ತಪ್ಪಾಗಿ ಓದುವುದು: ಕೇಳದ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸುವುದು.',
-            'ವಿಧಾನ: ತಪ್ಪು ಸೂತ್ರ ಅಥವಾ ಮಾದರಿ ಆಯ್ಕೆ.',
-            'ಅಂಕಗಣಿತ: ಸರಿಯಾದ ವಿಧಾನದ ಹೊರತಾಗಿಯೂ ಲೆಕ್ಕಾಚಾರ ತಪ್ಪು.',
-            'ಸಮಯ: ಪರಿಶೀಲನೆ ಇಲ್ಲದೆ ಸಮಯ ಮುಗಿಯುವುದು ಅಥವಾ ತರಾತುರಿ.',
-            'ಪರಿಶೀಲನೆ: ಸರಿಯಾಗಿ ಪರಿಹರಿಸಿದರೂ ತಪ್ಪು ಆಯ್ಕೆ ಗುರುತು.',
+            'ಪರಿಕಲ್ಪನೆ ಕೊರತೆ: ಕೇಂದ್ರೀಯ ನಿಯಮ/ಸಂಬಂಧ ಅರ್ಥವಾಗದೆ ತಪ್ಪು — ಪರಿಕಲ್ಪನೆ ಮರು-ಕಲಿಯಿರಿ.',
+            'ವಿಧಾನ ಆಯ್ಕೆ: ಪರಿಕಲ್ಪನೆ ಗೊತ್ತಿದ್ದರೂ ಅಸಮರ್ಪಕ ವಿಧಾನ — ವಿಧಾನಗಳನ್ನು ಹೋಲಿಸಿ.',
+            'ಲೆಕ್ಕಾಚಾರ/ಕಾರ್ಯಗತ: ಸರಿಯಾದ ಯೋಜನೆ, ಆದರೆ ನಕಲು/ಹಂತ ತಪ್ಪು — ನಿಧಾನವಾಗಿ ಪರಿಶೀಲಿಸಿ.',
+            'ಓದು/ಸೂಚನೆ: ಷರತ್ತು, ಘಟಕ, ಋಣ ಪದ ಅಥವಾ ಕೇಳಿದ ಪ್ರಮಾಣ ತಪ್ಪಿಸಿಕೊಳ್ಳುವುದು — ಆವಶ್ಯಕತೆ ಅಂಡರ್‌ಲೈನ್ ಮಾಡಿ.',
+            'ಸಮಯ ನಿರ್ಧಾರ: ಅಧಿಕ ಸಮಯ ಅಥವಾ ಸಾಧ್ಯವಾಗುವ ಐಟಂ ಬಿಟ್ಟುಹೋಗುವುದು — ಪ್ರಥಮ-ಸುತ್ತಿನ ಗಡು ಅಭ್ಯಾಸ ಮಾಡಿ.',
+            'ಊಹೆ/ತೆಗೆದುಹಾಕು: ಸಾಕಷ್ಟು ಆಧಾರವಿಲ್ಲದೆ ಆಯ್ಕೆ — ತರ್ಕ ದಾಖಲಿಸಿ ಅಥವಾ ನಿಯಮದಂತೆ ಬಿಡಿ.',
+            'ಉತ್ತರ ವರ್ಗಾವಣೆ: ಸರಿಯಾಗಿದ್ದರೂ ತಪ್ಪು ಆಯ್ಕೆ/ದಾಖಲೆ — ಅಂತಿಮ ಪರಿಶೀಲನೆ ಮತ್ತು ಐಟಂ ಸಂಖ್ಯೆ ಗಮನಿಸಿ.',
           ],
         },
         {
@@ -1039,8 +1082,8 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
       ],
       goldenQuoteEn: 'An error logged is a lesson owned; an error ignored is a lesson repeated.',
       goldenQuoteKn: 'ಲಾಗ್ ಮಾಡಿದ ದೋಷವು ಹೊಂದಿದ ಪಾಠ; ನಿರ್ಲಕ್ಷಿಸಿದ ದೋಷವು ಪುನರಾವರ್ತಿತ ಪಾಠ.',
-      formulaEn: 'Timed Record → Classify (5 types) → Root-Cause Log → 7-Day Plan → Controlled Reassessment → Comparative Report',
-      formulaKn: 'ಸಮಯ ದಾಖಲೆ → ವರ್ಗೀಕರಿಸಿ (5 ಪ್ರಕಾರಗಳು) → ಮೂಲ ಕಾರಣ ಲಾಗ್ → 7-ದಿನದ ಯೋಜನೆ → ನಿಯಂತ್ರಿತ ಮರುಮೌಲ್ಯಮಾಪನ → ತುಲನಾತ್ಮಕ ವರದಿ',
+      formulaEn: 'Timed Record → Classify (7 types) → Root-Cause Log → 7-Day Plan → Controlled Reassessment → Comparative Report',
+      formulaKn: 'ಸಮಯ ದಾಖಲೆ → ವರ್ಗೀಕರಿಸಿ (7 ಪ್ರಕಾರಗಳು) → ಮೂಲ ಕಾರಣ ಲಾಗ್ → 7-ದಿನದ ಯೋಜನೆ → ನಿಯಂತ್ರಿತ ಮರುಮೌಲ್ಯಮಾಪನ → ತುಲನಾತ್ಮಕ ವರದಿ',
     },
     video: {
       targetDuration: '7–8 minutes',
@@ -1063,11 +1106,11 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
         },
         {
           step: 3,
-          titleEn: '3 · Error classification: 5 types',
-          titleKn: '3 · ದೋಷ ವರ್ಗೀಕರಣ: 5 ಪ್ರಕಾರಗಳು',
+          titleEn: '3 · Error classification: 7 types',
+          titleKn: '3 · ದೋಷ ವರ್ಗೀಕರಣ: 7 ಪ್ರಕಾರಗಳು',
           duration: '0:55',
-          scriptEn: 'Classify every wrong answer: Misread — you answered the wrong question. Method — wrong formula or pattern. Arithmetic — correct method, calculation slip. Time — rushed or ran out. Verification — solved correctly but marked wrong. Each type has a different fix; "practise more" without classification wastes effort.',
-          scriptKn: 'ಪ್ರತಿ ತಪ್ಪು ಉತ್ತರವನ್ನು ವರ್ಗೀಕರಿಸಿ: ತಪ್ಪಾಗಿ ಓದುವುದು — ತಪ್ಪು ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಿದ್ದೀರಿ. ವಿಧಾನ — ತಪ್ಪು ಸೂತ್ರ. ಅಂಕಗಣಿತ — ಲೆಕ್ಕಾಚಾರ ತಪ್ಪು. ಸಮಯ — ತರಾತುರಿ. ಪರಿಶೀಲನೆ — ಸರಿಯಾಗಿ ಪರಿಹರಿಸಿದರೂ ತಪ್ಪು ಗುರುತು.',
+          scriptEn: 'Classify every wrong answer by the Root-Cause Log types: Concept gap — the underlying rule was not understood. Method selection — concept known but wrong method chosen. Calculation/execution — correct plan, arithmetic or step slip. Reading/instruction — missed condition, unit, negative word or asked quantity. Time decision — stayed too long or skipped a feasible item. Guessing/elimination — selected without sufficient basis. Answer transfer — correct work but wrong option. Each type has a specific corrective response; "practise more" without classification wastes effort.',
+          scriptKn: 'ಪ್ರತಿ ತಪ್ಪು ಉತ್ತರವನ್ನು ಮೂಲ ಕಾರಣ ಲಾಗ್‌ನ ಪ್ರಕಾರಗಳಿಂದ ವರ್ಗೀಕರಿಸಿ: ಪರಿಕಲ್ಪನೆ ಕೊರತೆ — ನಿಯಮ ಅರ್ಥವಾಗಿಲ್ಲ. ವಿಧಾನ ಆಯ್ಕೆ — ತಪ್ಪು ವಿಧಾನ. ಲೆಕ್ಕಾಚಾರ/ಕಾರ್ಯಗತ — ಹಂತ ತಪ್ಪು. ಓದು/ಸೂಚನೆ — ಷರತ್ತು ಅಥವಾ ಘಟಕ ತಪ್ಪಿದೆ. ಸಮಯ ನಿರ್ಧಾರ — ಅಧಿಕ ಸಮಯ. ಊಹೆ/ತೆಗೆದುಹಾಕು — ಆಧಾರವಿಲ್ಲದೆ ಆಯ್ಕೆ. ಉತ್ತರ ವರ್ಗಾವಣೆ — ಸರಿಯಾಗಿ ಪರಿಹರಿಸಿದರೂ ತಪ್ಪು ಗುರುತು.',
         },
         {
           step: 4,
@@ -1118,7 +1161,7 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
       ],
       keyTakeawaysKn: [
         'ಮೊದಲ-ಸುತ್ತು/ಹಿಂತಿರುಗುವ ಸಮಯ: ಪ್ರತಿ ಐಟಂಗೆ ಸಮಯ, ವಿಶ್ವಾಸ ಮತ್ತು ನಿರ್ಧಾರ ಲಾಗ್ ಮಾಡಿ.',
-        '5 ದೋಷ ಪ್ರಕಾರಗಳು: ತಪ್ಪಾಗಿ ಓದುವುದು / ವಿಧಾನ / ಅಂಕಗಣಿತ / ಸಮಯ / ಪರಿಶೀಲನೆ.',
+        '7 ದೋಷ ಪ್ರಕಾರಗಳು: ಪರಿಕಲ್ಪನೆ / ವಿಧಾನ / ಲೆಕ್ಕಾಚಾರ / ಓದು / ಸಮಯ / ಊಹೆ / ಉತ್ತರ ವರ್ಗಾವಣೆ.',
         'ಮೂಲ ಕಾರಣ ಲಾಗ್ "ತಪ್ಪು ಮಾಡಿದೆ" ಅನ್ನು ನಿರ್ದಿಷ್ಟ ಪರಿಹಾರವಾಗಿ ಪರಿವರ್ತಿಸುತ್ತದೆ.',
         '7-ದಿನದ ಯೋಜನೆ + ನಿಯಂತ್ರಿತ ಮರುಮೌಲ್ಯಮಾಪನವು ವಿಧಾನ ಸುಧಾರಣೆಯನ್ನು ಸಾಬೀತುಪಡಿಸುತ್ತದೆ.',
       ],
@@ -1128,23 +1171,23 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
       questions: [
         {
           id: 1,
-          questionEn: 'What are the 5 error types in the M4 taxonomy?',
-          questionKn: 'M4 ವರ್ಗೀಕರಣದಲ್ಲಿ 5 ದೋಷ ಪ್ರಕಾರಗಳು ಯಾವುವು?',
-          optionsEn: ['Good, bad, okay, fine, great', 'Misread, Method, Arithmetic, Time, Verification', 'Easy, medium, hard, very hard, impossible', 'Reading, writing, speaking, listening, thinking'],
-          optionsKn: ['ಒಳ್ಳೆಯದು, ಕೆಟ್ಟದು, ಸರಿ, ಚೆನ್ನಾಗಿದೆ, ಉತ್ತಮ', 'ತಪ್ಪಾಗಿ ಓದುವುದು, ವಿಧಾನ, ಅಂಕಗಣಿತ, ಸಮಯ, ಪರಿಶೀಲನೆ', 'ಸುಲಭ, ಮಧ್ಯಮ, ಕಷ್ಟ, ತುಂಬಾ ಕಷ್ಟ, ಅಸಾಧ್ಯ', 'ಓದುವುದು, ಬರೆಯುವುದು, ಮಾತನಾಡುವುದು, ಆಲಿಸುವುದು, ಯೋಚಿಸುವುದು'],
+          questionEn: 'Which error types appear in the M4 Root-Cause Log?',
+          questionKn: 'M4 ಮೂಲ ಕಾರಣ ಲಾಗ್‌ನಲ್ಲಿ ಯಾವ ದೋಷ ಪ್ರಕಾರಗಳು ಬರುತ್ತವೆ?',
+          optionsEn: ['Good, bad, okay, fine, great', 'Concept gap, Method selection, Calculation/Execution, Reading/Instruction, Time decision, Guessing/Elimination, Answer transfer', 'Easy, medium, hard, very hard, impossible', 'Reading, writing, speaking, listening, thinking'],
+          optionsKn: ['ಒಳ್ಳೆಯದು, ಕೆಟ್ಟದು, ಸರಿ, ಚೆನ್ನಾಗಿದೆ, ಉತ್ತಮ', 'ಪರಿಕಲ್ಪನೆ ಕೊರತೆ, ವಿಧಾನ ಆಯ್ಕೆ, ಲೆಕ್ಕಾಚಾರ/ಕಾರ್ಯಗತ, ಓದು/ಸೂಚನೆ, ಸಮಯ ನಿರ್ಧಾರ, ಊಹೆ/ತೆಗೆದುಹಾಕು, ಉತ್ತರ ವರ್ಗಾವಣೆ', 'ಸುಲಭ, ಮಧ್ಯಮ, ಕಷ್ಟ, ತುಂಬಾ ಕಷ್ಟ, ಅಸಾಧ್ಯ', 'ಓದುವುದು, ಬರೆಯುವುದು, ಮಾತನಾಡುವುದು, ಆಲಿಸುವುದು, ಯೋಚಿಸುವುದು'],
           correctIndex: 1,
-          explanationEn: 'The 5-type taxonomy enables targeted fixes — each type maps to a specific habit to correct.',
-          explanationKn: '5-ಪ್ರಕಾರದ ವರ್ಗೀಕರಣವು ಗುರಿಯಿಟ್ಟ ಪರಿಹಾರಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸುತ್ತದೆ — ಪ್ರತಿ ಪ್ರಕಾರವು ಸರಿಪಡಿಸಬೇಕಾದ ನಿರ್ದಿಷ್ಟ ಅಭ್ಯಾಸಕ್ಕೆ ಮ್ಯಾಪ್ ಆಗುತ್ತದೆ.',
+          explanationEn: 'The Root-Cause Log taxonomy has 7 types — each maps to a specific corrective response per your content master.',
+          explanationKn: 'ಮೂಲ ಕಾರಣ ಲಾಗ್‌ನಲ್ಲಿ 7 ದೋಷ ಪ್ರಕಾರಗಳಿವೆ — ಪ್ರತಿದಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ನಿರ್ದಿಷ್ಟ ಪರಿಹಾರವಿದೆ.',
         },
         {
           id: 2,
-          questionEn: 'A "Misread" error means…',
-          questionKn: '"ತಪ್ಪಾಗಿ ಓದುವುದು" ದೋಷ ಎಂದರೆ …',
-          optionsEn: ['Wrong formula', 'Answered a question that was not asked — underline error', 'Calculation slip', 'Ran out of time'],
-          optionsKn: ['ತಪ್ಪು ಸೂತ್ರ', 'ಕೇಳದ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸುವುದು — ಅಂಡರ್‌ಲೈನ್ ದೋಷ', 'ಲೆಕ್ಕಾಚಾರ ತಪ್ಪು', 'ಸಮಯ ಮುಗಿಯಿತು'],
+          questionEn: 'A "Reading/instruction" error means…',
+          questionKn: '"ಓದು/ಸೂಚನೆ" ದೋಷ ಎಂದರೆ …',
+          optionsEn: ['Wrong formula', 'Missed condition, unit, negative word or the asked quantity — underline the requirement and restate the task', 'Calculation slip', 'Ran out of time'],
+          optionsKn: ['ತಪ್ಪು ಸೂತ್ರ', 'ಷರತ್ತು, ಘಟಕ, ಋಣ ಪದ ಅಥವಾ ಕೇಳಿದ ಪ್ರಮಾಣ ತಪ್ಪಿಸಿಕೊಳ್ಳುವುದು — ಆವಶ್ಯಕತೆ ಅಂಡರ್‌ಲೈನ್ ಮಾಡಿ ಕಾರ್ಯ ಮತ್ತೆ ಹೇಳಿ', 'ಲೆಕ್ಕಾಚಾರ ತಪ್ಪು', 'ಸಮಯ ಮುಗಿಯಿತು'],
           correctIndex: 1,
-          explanationEn: 'Misread = ask not understood; fix is to underline and restate the exact ask (U in UPSV).',
-          explanationKn: 'ತಪ್ಪಾಗಿ ಓದುವುದು = ಕೇಳಿದ್ದು ಅರ್ಥವಾಗಿಲ್ಲ; ಪರಿಹಾರವೆಂದರೆ ನಿಖರ ಕೇಳಿದ್ದನ್ನು ಅಂಡರ್‌ಲೈನ್ ಮಾಡಿ ಮತ್ತೆ ಹೇಳುವುದು.',
+          explanationEn: 'Reading/instruction = the ask was not captured; fix is to underline the requirement and restate the exact task (U in UPSV).',
+          explanationKn: 'ಓದು/ಸೂಚನೆ = ಕೇಳಿದ್ದು ಅರ್ಥವಾಗಿಲ್ಲ; ಪರಿಹಾರವೆಂದರೆ ಆವಶ್ಯಕತೆಯನ್ನು ಅಂಡರ್‌ಲೈನ್ ಮಾಡಿ ನಿಖರ ಕಾರ್ಯವನ್ನು ಮತ್ತೆ ಹೇಳುವುದು.',
         },
         {
           id: 3,
@@ -1178,13 +1221,13 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
         },
         {
           id: 6,
-          questionEn: 'An "Arithmetic" error means…',
-          questionKn: '"ಅಂಕಗಣಿತ" ದೋಷ ಎಂದರೆ …',
-          optionsEn: ['Wrong formula', 'Correct method but calculation slip — fix is writing each step', 'Ran out of time', 'Wrong question'],
-          optionsKn: ['ತಪ್ಪು ಸೂತ್ರ', 'ಸರಿಯಾದ ವಿಧಾನ ಆದರೆ ಲೆಕ್ಕಾಚಾರ ತಪ್ಪು — ಪರಿಹಾರವೆಂದರೆ ಪ್ರತಿ ಹಂತವನ್ನು ಬರೆಯುವುದು', 'ಸಮಯ ಮುಗಿಯಿತು', 'ತಪ್ಪು ಪ್ರಶ್ನೆ'],
+          questionEn: 'A "Calculation/execution" error means…',
+          questionKn: '"ಲೆಕ್ಕಾಚಾರ/ಕಾರ್ಯಗತ" ದೋಷ ಎಂದರೆ …',
+          optionsEn: ['Wrong formula', 'Correct plan but arithmetic, copying or step error — slow down the critical step and verify', 'Ran out of time', 'Wrong question'],
+          optionsKn: ['ತಪ್ಪು ಸೂತ್ರ', 'ಸರಿಯಾದ ಯೋಜನೆ ಆದರೆ ನಕಲು/ಹಂತ ತಪ್ಪು — ನಿರ್ಣಾಯಕ ಹಂತವನ್ನು ನಿಧಾನವಾಗಿ ಪರಿಶೀಲಿಸಿ', 'ಸಮಯ ಮುಗಿಯಿತು', 'ತಪ್ಪು ಪ್ರಶ್ನೆ'],
           correctIndex: 1,
-          explanationEn: 'Arithmetic = execution slip despite correct plan; fix is step-by-step written solving.',
-          explanationKn: 'ಅಂಕಗಣಿತ = ಸರಿಯಾದ ಯೋಜನೆಯ ಹೊರತಾಗಿಯೂ ಕಾರ್ಯಗತಗೊಳಿಸುವ ತಪ್ಪು; ಪರಿಹಾರವೆಂದರೆ ಹಂತ ಹಂತವಾಗಿ ಲಿಖಿತ ಪರಿಹಾರ.',
+          explanationEn: 'Calculation/execution = slip despite correct plan; fix is slowing the critical step with written verification.',
+          explanationKn: 'ಲೆಕ್ಕಾಚಾರ/ಕಾರ್ಯಗತ = ಸರಿಯಾದ ಯೋಜನೆಯ ಹೊರತಾಗಿಯೂ ತಪ್ಪು; ಪರಿಹಾರವೆಂದರೆ ನಿರ್ಣಾಯಕ ಹಂತ ನಿಧಾನವಾಗಿ ಪರಿಶೀಲಿಸುವುದು.',
         },
         {
           id: 7,
@@ -1233,7 +1276,7 @@ export const MODULE_4_LESSONS: Record<number, LessonData> = {
       threshold: 6,
       criteria: [
         { name: 'Timed assessment strategy', score0: 'No timed record or no triage.', score1: 'Timed record present but triage inconsistent.', score2: 'Clear first-pass/return strategy with per-item time/confidence/decision log.' },
-        { name: 'Error classification accuracy', score0: 'No classification or all errors same type.', score1: '3-4 types identified, some misclassified.', score2: 'All 5 types applied accurately; errors correctly typed.' },
+        { name: 'Error classification accuracy', score0: 'No classification or all errors same type.', score1: '3-4 types identified, some misclassified.', score2: 'All 7 Root-Cause Log types applied accurately; errors correctly typed.' },
         { name: 'Root-cause depth', score0: 'No root causes.', score1: 'Generic causes ("careless").', score2: 'Specific habit-level root causes per error type (e.g. "skipped plan line").' },
         { name: '7-day plan targeting', score0: 'No plan or generic.', score1: 'Plan present but not targeted to top errors.', score2: '7-day plan targeting top 2 error types with daily habits.' },
         { name: 'Reassessment and improvement report', score0: 'No reassessment.', score1: 'Reassessment attempted but no comparison.', score2: 'Controlled comparable reassessment + Comparative Improvement Report showing real gain.' },

@@ -72,7 +72,7 @@ export function PodiumNode({ level, status, stars, onClick, isShaking }: PodiumN
             <span className="podium-player-pulse" />
             <span className="podium-player-icon">🚀</span>
           </div>
-          <div className="podium-player-tag">YOU ARE HERE</div>
+          <div className="podium-player-tag">You are here</div>
         </div>
       )}
 

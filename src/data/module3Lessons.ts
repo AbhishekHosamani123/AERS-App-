@@ -21,6 +21,16 @@ export const MODULE_3_LESSONS: Record<number, LessonData> = {
     xpReward: 150,
     durationMin: 60,
     framework: 'Greeting → Identity → Education/Experience → Evidence-backed Strength → Career Direction → Close',
+    // Practical Worksheet activities — verbatim from M3 L1 "6. Practical Worksheet and Performance Evidence"
+    worksheetFields: [
+      { id: 1, labelEn: 'Audience, purpose, target opportunity and duration' },
+      { id: 2, labelEn: 'Present identity and relevant education' },
+      { id: 3, labelEn: 'Relevant experience and strength-evidence builder' },
+      { id: 4, labelEn: 'Career direction and Draft 1' },
+      { id: 5, labelEn: 'Attempt 1 recording and self-review' },
+      { id: 6, labelEn: 'Human feedback and revision plan' },
+      { id: 7, labelEn: 'Final recording, four follow-up responses and reflection' },
+    ],
     specification: {
       purpose: 'Help learners deliver a concise, relevant 60-90 second professional introduction using the 6-part structure with verifiable evidence.',
       outcomes: [
@@ -335,6 +345,16 @@ export const MODULE_3_LESSONS: Record<number, LessonData> = {
     xpReward: 200,
     durationMin: 60,
     framework: 'CLEAR: Confirm → Listen → Extract → Ask → Respond + Paraphrasing',
+    // Practical Worksheet activities — verbatim from M3 L2 "6. Practical Worksheet and Performance Evidence"
+    worksheetFields: [
+      { id: 1, labelEn: 'Communication situation and channel' },
+      { id: 2, labelEn: 'CLEAR preparation and key-information extraction' },
+      { id: 3, labelEn: 'Two clarification questions and paraphrased confirmation' },
+      { id: 4, labelEn: 'Action tracker with task, owner, deadline, priority and next update' },
+      { id: 5, labelEn: 'Attempt 1 role-play and self-review' },
+      { id: 6, labelEn: 'Observer/facilitator feedback and revision plan' },
+      { id: 7, labelEn: 'Final role-play, final action tracker and reflection' },
+    ],
     specification: {
       purpose: 'Help learners demonstrate workplace communication competence using the CLEAR framework and accurate paraphrasing.',
       outcomes: [
@@ -647,6 +667,17 @@ export const MODULE_3_LESSONS: Record<number, LessonData> = {
     xpReward: 200,
     durationMin: 60,
     framework: 'SUBJECT: Recipient → Thorough review → Attachments/Dates/Tone; Chat: Context/Status/Timeline; Call: Intro/Verify/Availability + Summarise Actions/Owners/Deadlines',
+    // Practical Worksheet activities — verbatim from M3 L3 "6. Practical Worksheet and Performance Evidence"
+    worksheetFields: [
+      { id: 1, labelEn: 'Connected workplace scenario and URCD decisions' },
+      { id: 2, labelEn: 'Email Draft 1 using SUBJECT' },
+      { id: 3, labelEn: 'PAUSE review and correction' },
+      { id: 4, labelEn: 'Chat Draft 1 using CHAT' },
+      { id: 5, labelEn: 'Telephone preparation using CALLS' },
+      { id: 6, labelEn: 'Attempt 1, call note and delay/correction message' },
+      { id: 7, labelEn: 'Self-review, human feedback and revision plan' },
+      { id: 8, labelEn: 'Revised email, revised chat, final call and reflection' },
+    ],
     specification: {
       purpose: 'Help learners produce professional emails, workplace chats and telephone calls that are complete, respectful and actionable.',
       outcomes: [
@@ -963,6 +994,18 @@ export const MODULE_3_LESSONS: Record<number, LessonData> = {
     xpReward: 250,
     durationMin: 75,
     framework: 'PREP: Point→Reason→Evidence→Point Restated; SARA: Subject/Agreement/Differences/Action; OPEN: Opening/Purpose/Evidence/Next step; LESS: Minimal text slides',
+    // Practical Worksheet activities — verbatim from M3 L4 "6. Practical Worksheet and Performance Evidence"
+    worksheetFields: [
+      { id: 1, labelEn: 'Topic definition, key terms and stakeholder perspectives' },
+      { id: 2, labelEn: 'Two supporting points, alternative view and evidence' },
+      { id: 3, labelEn: 'PREP contribution and respectful language' },
+      { id: 4, labelEn: 'Individual contribution record and LISTEN check' },
+      { id: 5, labelEn: 'Group SARA summary' },
+      { id: 6, labelEn: 'Audience analysis and OPEN presentation plan' },
+      { id: 7, labelEn: 'LESS slide plan and delivery checklist' },
+      { id: 8, labelEn: 'First presentation, question response and self-review' },
+      { id: 9, labelEn: 'Human feedback, improvement plan, revised performance and reflection' },
+    ],
     specification: {
       purpose: 'Help learners contribute to group discussions using PREP/SARA and present using OPEN/LESS with a verified portfolio.',
       outcomes: [

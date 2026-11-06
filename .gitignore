@@ -15,11 +15,19 @@ account_screen_full_length.png
 journey_screen_redesign_*.png
 level5_verify.png
 
-# Large media & work artifacts (keep repo lean; videos hosted externally)
+# Large media & work artifacts (keep repo lean)
 # Top-level only — do NOT ignore src/components/video/
-# Video binaries mirrored under public/videos are not committed.
 /Video/
-/public/videos/
 scratch/
 *.mp4
 !src/**/*.mp4
+# The bundled lesson videos must ship in the deployed web-app build
+# (largest file is 45 MB — inside GitHub's 100 MB limit).
+!/public/videos/**
+
+# Deliverable binaries — distributed as files, never committed (APKs are >200 MB)
+*.apk
+*.apk.OLD*
+/AERS-Web-App-for-iPhone/
+/AERS-Web-App-for-iPhone.zip
+/.zcode/

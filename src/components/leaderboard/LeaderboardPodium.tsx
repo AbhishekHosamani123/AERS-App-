@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { assetUrl } from '../../utils/assetPath';
 import './LeaderboardPodium.css';
 
 export interface LeaderboardStudent {
@@ -7,6 +9,38 @@ export interface LeaderboardStudent {
   avatar: string;
   xp: number;
   college?: string;
+}
+
+/* Avatar that resolves the asset path for every environment (web + APK)
+   and degrades to the student's initials if the file truly fails to load. */
+function initialsOf(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function StudentAvatar({ student, className }: { student: LeaderboardStudent; className: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <span className={className + ' avatar-fallback'} role="img" aria-label={student.name}>
+        {initialsOf(student.name)}
+      </span>
+    );
+  }
+  return (
+    <img
+      src={assetUrl(student.avatar)}
+      alt={student.name}
+      className={className}
+      onError={() => setFailed(true)}
+    />
+  );
 }
 
 const TOP_3_STUDENTS: LeaderboardStudent[] = [
@@ -58,13 +92,13 @@ export function LeaderboardPodium() {
 
       {/* Decorative Background Botanical Leaves */}
       <img
-        src="/leaf.png"
+        src={assetUrl('/leaf.png')}
         alt=""
         className="leaderboard-card__leaf leaf--left"
         aria-hidden="true"
       />
       <img
-        src="/leaf.png"
+        src={assetUrl('/leaf.png')}
         alt=""
         className="leaderboard-card__leaf leaf--right"
         aria-hidden="true"
@@ -123,7 +157,7 @@ export function LeaderboardPodium() {
           {/* Avatar with Silver Pill */}
           <div className="podium-avatar-wrap">
             <div className="podium-avatar-ring ring--silver">
-              <img src={rank2.avatar} alt={rank2.name} className="podium-avatar-img" />
+              <StudentAvatar student={rank2} className="podium-avatar-img" />
             </div>
             <span className="podium-rank-pill pill--silver">Rank 2</span>
           </div>
@@ -162,7 +196,7 @@ export function LeaderboardPodium() {
           {/* Avatar with Gold Halo Ring & Pill */}
           <div className="podium-avatar-wrap">
             <div className="podium-avatar-ring ring--gold">
-              <img src={rank1.avatar} alt={rank1.name} className="podium-avatar-img" />
+              <StudentAvatar student={rank1} className="podium-avatar-img" />
             </div>
             <span className="podium-rank-pill pill--gold">Rank 1</span>
           </div>
@@ -195,7 +229,7 @@ export function LeaderboardPodium() {
           {/* Avatar with Bronze Pill */}
           <div className="podium-avatar-wrap">
             <div className="podium-avatar-ring ring--bronze">
-              <img src={rank3.avatar} alt={rank3.name} className="podium-avatar-img" />
+              <StudentAvatar student={rank3} className="podium-avatar-img" />
             </div>
             <span className="podium-rank-pill pill--bronze">Rank 3</span>
           </div>
@@ -231,7 +265,7 @@ export function LeaderboardPodium() {
                 >
                   <span className="row-rank-num">{st.rank}</span>
                   <div className="row-student-info">
-                    <img src={st.avatar} alt={st.name} className="row-avatar-img" />
+                    <StudentAvatar student={st} className="row-avatar-img" />
                     <span className="row-student-name">{st.name}</span>
                   </div>
                   <span className="row-xp-val">{st.xp} XP</span>
@@ -252,21 +286,26 @@ export function LeaderboardPodium() {
         </button>
       </div>
 
-      {/* Student Profile Quick Popover / Toast */}
-      {selectedStudent && (
-        <div className="leaderboard-modal__backdrop" onClick={() => setSelectedStudent(null)}>
-          <div className="leaderboard-modal__dialog" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close-btn" onClick={() => setSelectedStudent(null)}>✕</button>
-            <div className="modal-avatar-box">
-              <img src={selectedStudent.avatar} alt={selectedStudent.name} className="modal-avatar-img" />
-              <span className="modal-rank-badge">Rank #{selectedStudent.rank}</span>
+      {/* Student Profile Quick Popover / Toast.
+          Rendered through a portal: some ancestors (blur/transform cards) turn
+          `position: fixed` into a containing box, which could trap the dialog
+          inside the leaderboard card off-screen. */}
+      {selectedStudent &&
+        createPortal(
+          <div className="leaderboard-modal__backdrop" onClick={() => setSelectedStudent(null)}>
+            <div className="leaderboard-modal__dialog" onClick={(e) => e.stopPropagation()}>
+              <button className="modal-close-btn" onClick={() => setSelectedStudent(null)}>✕</button>
+              <div className="modal-avatar-box">
+                <StudentAvatar student={selectedStudent} className="modal-avatar-img" />
+                <span className="modal-rank-badge">Rank #{selectedStudent.rank}</span>
+              </div>
+              <h3 className="modal-student-name">{selectedStudent.name}</h3>
+              {selectedStudent.college && <p className="modal-college-name">{selectedStudent.college}</p>}
+              <div className="modal-xp-pill">{selectedStudent.xp} Total XP</div>
             </div>
-            <h3 className="modal-student-name">{selectedStudent.name}</h3>
-            {selectedStudent.college && <p className="modal-college-name">{selectedStudent.college}</p>}
-            <div className="modal-xp-pill">{selectedStudent.xp} Total XP</div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

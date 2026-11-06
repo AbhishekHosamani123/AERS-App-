@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useMemo, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Logo } from '../components/brand/Logo';
+import { BRAND } from '../branding/brand';
 import {
   AERS_LEVELS,
   AERS_MODULES,
@@ -72,6 +73,29 @@ export function JourneyScreen() {
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  /* Responsive map scaling: canvas is authored at a fixed 430px logical width so node
+     coordinates stay stable. On narrower viewports we scale it down (transform) so no
+     node capsules/pills are cropped at the right edge. Above 430px it renders 1:1. */
+  const [canvasScale, setCanvasScale] = useState(1);
+  const canvasScaleRef = useRef(1);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const update = () => {
+      const next = el.clientWidth > 0 ? Math.min(1, el.clientWidth / CANVAS_WIDTH) : 1;
+      canvasScaleRef.current = next;
+      setCanvasScale(next);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener('orientationchange', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('orientationchange', update);
+    };
+  }, []);
+
   // Sync state to storage
   useEffect(() => {
     saveProgress(progress);
@@ -88,6 +112,12 @@ export function JourneyScreen() {
     const completedCount = progress.completedLevels.length;
     return Math.min(100, Math.round((completedCount / totalPossible) * 100));
   }, [progress.completedLevels]);
+
+  // Readiness = stars earned vs max possible, shown on the passport.
+  const readinessPct = useMemo(() => {
+    const max = AERS_LEVELS.length * 3;
+    return Math.min(100, Math.round((totalStars / max) * 100));
+  }, [totalStars]);
 
   /* Walk up from the level node to find the element that ACTUALLY scrolls.
      The screen is mounted inside AppShell's wrapper div, so the height chain
@@ -109,9 +139,12 @@ export function JourneyScreen() {
     if (!nodeEl) return;
     const container = findScrollParent(nodeEl) ?? scrollRef.current;
     if (!container) return;
-    // Node position relative to the scroller's content (layout-safe even mid-animation)
+    // Node position relative to the scroller's content (layout-safe even mid-animation).
+    // The canvas is scaled down on narrow screens, so convert the visual distance back
+    // to content coordinates before scrolling.
+    const scale = canvasScaleRef.current || 1;
     const nodeTopInScroller =
-      nodeEl.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+      (nodeEl.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop) / scale;
     const targetScroll = Math.max(0, nodeTopInScroller - container.clientHeight / 2 + 20);
     container.scrollTo({
       top: targetScroll,
@@ -138,8 +171,9 @@ export function JourneyScreen() {
     };
   }, [progress.currentLevel]);
 
-  // VERIFY MODE: all 24 levels unlocked for content review — revert to sequential gating before final release
-  const VERIFY_UNLOCK_ALL = true;
+  // VERIFY MODE: driven by BRAND.UNLOCK_ALL_CONTENT so the switch lives in one
+  // place (src/branding/brand.ts). Sequential gating returns when set to false.
+  const VERIFY_UNLOCK_ALL = BRAND.UNLOCK_ALL_CONTENT;
 
   const handleLevelClick = (level: LevelData) => {
     sound.playTap();
@@ -384,13 +418,18 @@ export function JourneyScreen() {
       {/* ================= MAIN SCROLLABLE MAP CONTAINER ================= */}
       <div className="journey-scroll" ref={scrollRef}>
         <div
-          className="journey-canvas"
-          style={{
-            width: `${CANVAS_WIDTH}px`,
-            height: `${CANVAS_HEIGHT}px`,
-            backgroundImage: `url(${journeyBgImg})`,
-          }}
+          className="journey-scale"
+          style={{ height: `${Math.round(CANVAS_HEIGHT * canvasScale)}px` }}
         >
+          <div
+            className="journey-canvas"
+            style={{
+              width: `${CANVAS_WIDTH}px`,
+              height: `${CANVAS_HEIGHT}px`,
+              backgroundImage: `url(${journeyBgImg})`,
+              transform: `scale(${canvasScale})`,
+            }}
+          >
           {/* Background Illustration Layer */}
           <img
             src={journeyBgImg}
@@ -468,10 +507,6 @@ export function JourneyScreen() {
                   </span>
                 </div>
                 <div className="journey-mod-banner__content">
-                  <div className="journey-mod-banner__head">
-                    <span className="journey-mod-banner__tag">MODULE {m.id}</span>
-                    <span className="journey-mod-banner__range">{m.range}</span>
-                  </div>
                   <div className="journey-mod-banner__name">{m.name}</div>
                   <div className="journey-mod-banner__motto">{m.motto}</div>
                 </div>
@@ -524,6 +559,7 @@ export function JourneyScreen() {
               </div>
             </div>
             <p className="journey-start-motto">AERS Skills Today • A Brighter Tomorrow</p>
+          </div>
           </div>
         </div>
       </div>
@@ -711,7 +747,7 @@ export function JourneyScreen() {
                     <span className="journey-passport__stat-lbl">Stars Earned</span>
                   </div>
                   <div className="journey-passport__stat-card">
-                    <span className="journey-passport__stat-val">100%</span>
+                    <span className="journey-passport__stat-val">{readinessPct}%</span>
                     <span className="journey-passport__stat-lbl">Readiness Score</span>
                   </div>
                 </div>
@@ -720,15 +756,21 @@ export function JourneyScreen() {
                   Verified Placement Competencies
                 </h4>
                 <div className="journey-passport__skills-list">
-                  {AERS_MODULES.map((mod) => (
-                    <div key={mod.id} className="journey-passport__skill-row">
-                      <div className="journey-passport__skill-info">
-                        <span className="journey-passport__skill-mod">Module {mod.id}</span>
-                        <span className="journey-passport__skill-name">{mod.name}</span>
+                  {AERS_MODULES.map((mod) => {
+                    const modLevels = AERS_LEVELS.filter((l) => l.moduleId === mod.id);
+                    const modDone = modLevels.every((l) => progress.completedLevels.includes(l.id));
+                    return (
+                      <div key={mod.id} className="journey-passport__skill-row">
+                        <div className="journey-passport__skill-info">
+                          <span className="journey-passport__skill-mod">Module {mod.id}</span>
+                          <span className="journey-passport__skill-name">{mod.name}</span>
+                        </div>
+                        <div className="journey-passport__skill-stars">
+                          {modDone ? '⭐⭐⭐ VERIFIED' : '○ ○ ○ IN PROGRESS'}
+                        </div>
                       </div>
-                      <div className="journey-passport__skill-stars">⭐⭐⭐ VERIFIED</div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="journey-passport__signature-row">
@@ -747,6 +789,26 @@ export function JourneyScreen() {
                 <button className="journey-btn journey-btn--gold" onClick={handleSharePassport}>
                   {copiedLink ? '✓ Link Copied to Clipboard!' : '🔗 Share Achievement Link'}
                 </button>
+                <button
+                  className="journey-btn journey-btn--primary"
+                  onClick={() => {
+                    setShowPassport(false);
+                    navigate('/journey/passport');
+                  }}
+                >
+                  Open Full Week 16 Passport Page
+                </button>
+                {progress.completedLevels.length >= AERS_LEVELS.length && (
+                  <button
+                    className="journey-btn journey-btn--secondary"
+                    onClick={() => {
+                      setShowPassport(false);
+                      navigate('/journey/final-demonstration');
+                    }}
+                  >
+                    Week 15 Final Demonstration
+                  </button>
+                )}
                 <button
                   className="journey-btn journey-btn--ghost"
                   onClick={() => setShowPassport(false)}
@@ -775,8 +837,8 @@ export function JourneyScreen() {
             </header>
             <div className="journey-modal__body">
               <p>
-                Your journey starts here at <strong>Level 01 (Know Yourself)</strong> and climbs up 20
-                milestones to the summit <strong>EMPLOYABILITY PASSPORT</strong>.
+                Your journey starts here at <strong>Level 01 (Discovering Myself)</strong> and climbs up 24
+                milestones across 6 modules to the summit <strong>EMPLOYABILITY PASSPORT</strong>.
               </p>
               <div className="journey-start-steps">
                 <div className="journey-start-step">
@@ -802,6 +864,15 @@ export function JourneyScreen() {
                 }}
               >
                 Start Level 01 Now ➔
+              </button>
+              <button
+                className="journey-btn journey-btn--secondary"
+                onClick={() => {
+                  setShowStartModal(false);
+                  navigate('/onboarding');
+                }}
+              >
+                Weeks 1–2 Foundation & Baseline
               </button>
             </footer>
           </div>

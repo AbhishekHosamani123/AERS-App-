@@ -126,6 +126,11 @@
   font-size: 14px;
   margin-top: var(--sp-xs);
 }
+.settings__logout.settings__row--danger {
+  border-style: dashed;
+  color: var(--c-text-secondary);
+  border-color: var(--c-border);
+}
 .settings__logout:hover {
   background: var(--c-danger-soft);
 }

@@ -1,6 +1,7 @@
-import { useState, useEffect, useMemo, type ChangeEvent } from 'react';
+import { useState, useEffect, useMemo, useRef, type ChangeEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Icon } from '../components/icons/Icon';
+import { BRAND } from '../branding/brand';
+import { Icon, type IconName } from '../components/icons/Icon';
 import { sound } from '../utils/sound';
 import { MODULE_1_LESSONS, type LessonData } from '../data/module1Lessons';
 import { MODULE_2_LESSONS } from '../data/module2Lessons';
@@ -10,6 +11,7 @@ import { MODULE_5_LESSONS } from '../data/module5Lessons';
 import { MODULE_6_LESSONS } from '../data/module6Lessons';
 
 import { CustomVideoPlayer } from '../components/video/CustomVideoPlayer';
+import { formatDuration, videoDuration } from '../data/videoMeta';
 
 const ALL_LESSONS: Record<number, LessonData> = {
   ...MODULE_1_LESSONS,
@@ -20,6 +22,15 @@ const ALL_LESSONS: Record<number, LessonData> = {
   ...MODULE_6_LESSONS,
 };
 import './LessonDetailScreen.css';
+
+const MODULE_NAMES: Record<number, string> = {
+  1: 'Career Clarity',
+  2: 'Résumé Readiness',
+  3: 'Communication Readiness',
+  4: 'Aptitude Readiness',
+  5: 'Workplace Readiness',
+  6: 'Interview Readiness',
+};
 
 export type LessonStage =
   | 'overview'
@@ -45,6 +56,7 @@ const JOURNEY_STORAGE_KEY = 'aers_journey_progress_v4';
 export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number }) {
   const navigate = useNavigate();
   const params = useParams<{ levelId?: string }>();
+  const stageTabsRef = useRef<HTMLElement | null>(null);
 
   // Determine active level (1 to 24)
   const levelId = useMemo(() => {
@@ -58,6 +70,26 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
 
   const lesson: LessonData = ALL_LESSONS[levelId] || ALL_LESSONS[1];
   const storageKey = `aers_lesson_${levelId}_state_v2`;
+
+  // -------------------------------------------------------------
+  // SEQUENTIAL GATE — no URL / module-switcher bypass.
+  // A level is unlocked only when it is completed or it is the
+  // learner's current (frontier) level, per the journey progress.
+  // -------------------------------------------------------------
+  const [journeyProgress, setJourneyProgress] = useState(() => {
+    try {
+      const raw = localStorage.getItem(JOURNEY_STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return { completedLevels: [1], levelStars: { 1: 3 }, currentLevel: 2 };
+  });
+  const isLevelLocked = useMemo(() => {
+    // Content-review mode (BRAND.UNLOCK_ALL_CONTENT) opens every chapter.
+    if (BRAND.UNLOCK_ALL_CONTENT) return false;
+    const completed: number[] = journeyProgress?.completedLevels || [1];
+    const current: number = journeyProgress?.currentLevel || 2;
+    return !(completed.includes(levelId) || current >= levelId);
+  }, [journeyProgress, levelId]);
 
   // Saved state loader
   const savedState = useMemo(() => {
@@ -84,6 +116,45 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>(() => savedState?.selectedAnswers || {});
   const [quizSubmitted, setQuizSubmitted] = useState<boolean>(() => savedState?.quizSubmitted || false);
   const [quizScore, setQuizScore] = useState<number>(() => savedState?.quizScore || 0);
+  // Platform rules (content masters): 5 random of bank · 60% pass · max 2 attempts · highest valid score kept.
+  const quizCfg = lesson.quiz.config ?? {
+    totalBank: lesson.quiz.questions.length,
+    drawCount: 5,
+    passPercent: 60,
+    maxAttempts: 2,
+  };
+  const [quizAttempts, setQuizAttempts] = useState<number>(() => savedState?.quizAttempts || 0);
+  const [quizBest, setQuizBest] = useState<number>(() => savedState?.quizBest || 0);
+  // Question IDs drawn for the CURRENT attempt (persisted so resume keeps the same attempt)
+  const [quizDrawn, setQuizDrawn] = useState<number[] | null>(() => {
+    const saved = savedState?.quizDrawn;
+    if (Array.isArray(saved) && saved.length > 0) return saved;
+    return null;
+  });
+
+  // Draw `drawCount` random question IDs from the bank (Fisher–Yates, no repeats)
+  const drawQuizQuestions = () => {
+    const bank = lesson.quiz.questions.map((q) => q.id);
+    const shuffled = [...bank];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled.slice(0, Math.min(quizCfg.drawCount, bank.length));
+  };
+
+  // First entry (or stale saved draw) → generate this attempt's random set
+  useEffect(() => {
+    if (quizDrawn) {
+      const valid = quizDrawn.filter((id) => lesson.quiz.questions.some((q) => q.id === id));
+      if (valid.length === Math.min(quizCfg.drawCount, lesson.quiz.questions.length)) {
+        if (valid.length !== quizDrawn.length) setQuizDrawn(valid);
+        return;
+      }
+    }
+    setQuizDrawn(drawQuizQuestions());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson.id]);
 
   // -------------------------------------------------------------
   // WORKSHEET STATES (Specific to Lessons 1, 2, 3, and 4)
@@ -350,6 +421,9 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
         selectedAnswers,
         quizSubmitted,
         quizScore,
+        quizAttempts,
+        quizBest,
+        quizDrawn,
         l1Answers,
         l2Strengths,
         l2SelectedSkills,
@@ -373,6 +447,9 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     selectedAnswers,
     quizSubmitted,
     quizScore,
+    quizAttempts,
+    quizBest,
+    quizDrawn,
     l1Answers,
     l2Strengths,
     l2SelectedSkills,
@@ -390,10 +467,25 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
 
   const moduleIdForVideo = levelId <= 4 ? 1 : levelId <= 8 ? 2 : levelId <= 12 ? 3 : levelId <= 16 ? 4 : levelId <= 20 ? 5 : 6;
   const lessonInModule = levelId <= 4 ? levelId : levelId <= 8 ? levelId - 4 : levelId <= 12 ? levelId - 8 : levelId <= 16 ? levelId - 12 : levelId <= 20 ? levelId - 16 : levelId - 20;
-  const genericVideoSrc = `/videos/Module${moduleIdForVideo}/Lesson${lessonInModule}/${language === 'kn' ? 'Kannada' : 'English'}.mp4`;
+  const moduleName = MODULE_NAMES[moduleIdForVideo];
+  // BASE_URL-relative so videos resolve identically on web (/) and inside the APK (file:///android_asset/www/)
+  const genericVideoSrc = `${import.meta.env.BASE_URL}videos/Module${moduleIdForVideo}/Lesson${lessonInModule}/${language === 'kn' ? 'Kannada' : 'English'}.mp4`;
   const [videoLoadFailed, setVideoLoadFailed] = useState(false);
   const hasLiveVideo = !videoLoadFailed;
   const videoSrc = hasLiveVideo ? genericVideoSrc : undefined;
+  // Real MP4 duration when the file is bundled and known; falls back to the
+  // authored target duration otherwise (see src/data/videoMeta.ts).
+  const liveVideoDuration = videoDuration(genericVideoSrc) || (language === 'en' ? 233 : 408);
+
+  useEffect(() => {
+    const container = stageTabsRef.current;
+    if (!container) return;
+    const activeTab = container.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!activeTab) return;
+
+    const targetLeft = activeTab.offsetLeft - 8;
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [currentStage]);
 
   useEffect(() => { setVideoLoadFailed(false); setVideoProgress((prev) => (prev >= 90 ? prev : 0)); }, [genericVideoSrc]);
 
@@ -551,6 +643,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
       currentProgress.levelStars[levelId] = 3;
       currentProgress.currentLevel = Math.max(currentProgress.currentLevel, Math.min(24, levelId + 1));
       localStorage.setItem(JOURNEY_STORAGE_KEY, JSON.stringify(currentProgress));
+      setJourneyProgress(currentProgress);
     } catch {}
   };
 
@@ -583,8 +676,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
       <div className="lvl1-stage-view lvl1-overview-view">
         <section className="lvl1-hero-milestone" aria-label="Level Overview">
           <div className="lvl1-hero-milestone__pill-row">
-            <span className="lvl1-badge-kicker">LEVEL {lesson.numberStr} OF 24 · MODULE 01</span>
-            <span className="lvl1-xp-badge">⚡ +{lesson.xpReward} XP</span>
+            <span className="lvl1-xp-badge"><Icon name="lightning" size={13} /> +{lesson.xpReward} XP</span>
           </div>
 
           <h1 className="lvl1-hero-milestone__title">{lesson.title}</h1>
@@ -605,9 +697,9 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
           </div>
 
           <button className="lvl1-primary-btn lvl1-resume-btn" onClick={handleStartOrResume}>
-            <span style={{ fontSize: 15, marginRight: 4 }}>▶</span>
+             <Icon name="arrow-right" size={16} />
             {completedSteps.length === 0
-              ? `Start Level ${lesson.numberStr} Now`
+              ? 'Start this lesson now'
               : completedSteps.length === 6
               ? 'View Review Status'
               : `Resume Step ${nextAvailableStep}: ${stepsData[nextAvailableStep - 1]?.title}`}
@@ -622,15 +714,15 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               const isDone = completedSteps.includes(s.id);
               const isCurrent = currentStepNum === s.id;
               return (
-                <div
+                <button
+                  type="button"
                   key={s.id}
                   className={`lvl1-step-card ${isDone ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}`}
                   onClick={() => {
                     sound.playTap();
                     setCurrentStage(s.stage);
                   }}
-                  role="button"
-                  tabIndex={0}
+                  aria-current={isCurrent ? 'step' : undefined}
                 >
                   <div className="lvl1-step-card__num-col">
                     <span className="lvl1-step-badge">{isDone ? '✓' : `0${s.id}`}</span>
@@ -651,7 +743,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                       <span className="lvl1-status-pill lvl1-status-pill--pending">Open</span>
                     )}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -665,7 +757,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     return (
       <div className="lvl1-stage-view lvl1-objectives-view">
         <div className="lvl1-view-header">
-          <span className="lvl1-badge-kicker">STEP 01 OF 06 · SPECIFICATION</span>
+          <span className="lvl1-badge-kicker">STEP 01 OF 06 · {moduleName.toUpperCase()}</span>
           <h2 className="lvl1-view-title">{lesson.title} Objectives</h2>
           <p className="lvl1-view-subtitle">{lesson.subtitle}</p>
         </div>
@@ -738,7 +830,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
       <div className="lvl1-stage-view lvl1-notes-view">
         <div className="lvl1-view-header">
           <div className="lvl1-bilingual-switcher-row">
-            <span className="lvl1-badge-kicker">STEP 02 OF 06 · STUDY NOTE</span>
+            <span className="lvl1-badge-kicker">STEP 02 OF 06 · {moduleName.toUpperCase()}</span>
             <div className="lvl1-lang-pills">
               <button
                 className={`lvl1-lang-pill ${language === 'en' ? 'is-active' : ''}`}
@@ -840,7 +932,9 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
           </div>
           <h2 className="lvl1-view-title">{lesson.title} Masterclass</h2>
           <p className="lvl1-view-subtitle">
-            Duration: {hasLiveVideo ? (language === 'en' ? '3:53 · Masterclass + AERS Outro' : '6:48 · ಮಾಸ್ಟರ್‌ಕ್ಲಾಸ್ + AERS ಔಟ್ರೋ') : lesson.video.targetDuration} · {hasLiveVideo ? (isEn ? 'Watermark-Free HD' : 'ವಾಟರ್‌ಮಾರ್ಕ್-ಮುಕ್ತ ಎಚ್‌ಡಿ') : 'Bilingual Captions'}
+            {hasLiveVideo
+              ? `${formatDuration(liveVideoDuration)} masterclass`
+              : `About ${lesson.video.targetDuration} · captions available`}
           </p>
         </div>
 
@@ -854,7 +948,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 title={lesson.title}
                 language={language}
                 onLanguageChange={setLanguage}
-                expectedDuration={language === 'en' ? 233 : 408}
+                expectedDuration={liveVideoDuration}
                 initialProgress={videoProgress}
                 onError={() => setVideoLoadFailed(true)}
                 onProgressUpdate={(pct) => {
@@ -875,7 +969,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 <div className="lvl1-video-progress-fill" style={{ width: `${videoProgress}%` }} />
               </div>
               <div className="lvl1-video-meta-bar">
-                <span>Progress: {videoProgress}% ({language === 'en' ? 'English · 3:53' : 'ಕನ್ನಡ · 6:48'})</span>
+                <span>Progress: {videoProgress}% ({language === 'en' ? 'English' : 'ಕನ್ನಡ'} · {formatDuration(liveVideoDuration)})</span>
                 <span>{videoProgress >= 90 ? '✓ Watch requirement fulfilled' : 'Must reach at least 90%'}</span>
               </div>
             </>
@@ -957,10 +1051,20 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
 
   // 5. QUIZ (Bilingual Scenario Checkpoint)
   const renderQuiz = () => {
-    // Pick first 5 questions for consistency
-    const questions = lesson.quiz.questions.slice(0, 5);
+    // Per content-master platform rules: a RANDOM draw of drawCount from the bank,
+    // maxAttempts cap, highest valid score retained (implemented below).
+    const questions = quizDrawn
+      ? (quizDrawn
+          .map((id) => lesson.quiz.questions.find((q) => q.id === id))
+          .filter(Boolean) as typeof lesson.quiz.questions)
+      : lesson.quiz.questions.slice(0, quizCfg.drawCount);
     const q = questions[currentQuizIndex];
     const isEn = language === 'en';
+    const answeredCount = Object.keys(selectedAnswers).length;
+    const attemptsUsed = quizAttempts;
+    const attemptsLeft = Math.max(0, quizCfg.maxAttempts - attemptsUsed);
+    const canRetake = attemptsLeft > 0;
+    const passing = quizScore >= quizCfg.passPercent;
 
     const handleAnswerSelect = (optionIdx: number) => {
       if (quizSubmitted) return;
@@ -974,9 +1078,11 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
         if (selectedAnswers[idx] === item.correctIndex) correct++;
       });
       const scorePct = Math.round((correct / questions.length) * 100);
+      setQuizAttempts((prev) => prev + 1);
       setQuizScore(scorePct);
+      setQuizBest((prev) => Math.max(prev, scorePct));
       setQuizSubmitted(true);
-      if (scorePct >= 60) {
+      if (scorePct >= quizCfg.passPercent) {
         sound.playLevelSuccess();
         markStepDone(4);
       } else {
@@ -984,11 +1090,29 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
       }
     };
 
-    const handleRetakeQuiz = () => {
-      sound.playTap();
+    // Start a fresh attempt: new random draw (facilitation rule: a new attempt re-draws from the bank)
+    const startFreshQuizAttempt = () => {
       setSelectedAnswers({});
       setQuizSubmitted(false);
       setCurrentQuizIndex(0);
+      setQuizDrawn(drawQuizQuestions());
+    };
+
+    const handleRetakeQuiz = () => {
+      if (!canRetake) return;
+      sound.playTap();
+      startFreshQuizAttempt();
+    };
+
+    // Facilitator-guided revision loop (content masters: "Revise if Required → Resubmit").
+    // After both standard attempts fail, a facilitator-authorised revision resets the
+    // attempt counter so the learner is never stranded — the loop follows the documented
+    // revision → resubmit field rather than giving unlimited anonymous retakes.
+    const handleFacilitatorReset = () => {
+      sound.playTap();
+      setQuizAttempts(0);
+      setQuizScore(0);
+      startFreshQuizAttempt();
     };
 
     return (
@@ -1012,17 +1136,24 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
             </div>
           </div>
           <h2 className="lvl1-view-title">{lesson.title} Quiz</h2>
-          <p className="lvl1-view-subtitle">5 Questions · Pass Mark: 60% · No negative marking</p>
+          <p className="lvl1-view-subtitle">
+            {quizCfg.drawCount} random of {lesson.quiz.questions.length} questions · {quizCfg.passPercent}% to pass ·
+            {' '}{answeredCount}/{questions.length} answered · No negative marking
+            {quizBest > 0 ? ` · Best: ${quizBest}%` : ''}
+          </p>
         </div>
 
         {/* Progress Dots */}
-        <div className="lvl1-quiz-pagination-dots">
+        <div className="lvl1-quiz-pagination-dots" aria-label="Quiz question navigation">
           {questions.map((_, idx) => (
             <button
               key={idx}
+              type="button"
               className={`lvl1-quiz-dot-btn ${currentQuizIndex === idx ? 'is-active' : ''} ${
                 selectedAnswers[idx] !== undefined ? 'is-answered' : ''
               }`}
+              aria-label={`Question ${idx + 1}${selectedAnswers[idx] !== undefined ? ', answered' : ', unanswered'}`}
+              aria-current={currentQuizIndex === idx ? 'step' : undefined}
               onClick={() => {
                 sound.playTap();
                 setCurrentQuizIndex(idx);
@@ -1055,7 +1186,9 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 return (
                   <button
                     key={optIdx}
+                    type="button"
                     className={optionClass}
+                    aria-pressed={isSelected}
                     onClick={() => handleAnswerSelect(optIdx)}
                     disabled={quizSubmitted}
                   >
@@ -1090,9 +1223,10 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
           {currentQuizIndex < questions.length - 1 ? (
             <button
               className="lvl1-primary-btn"
+              disabled={selectedAnswers[currentQuizIndex] === undefined}
               onClick={() => setCurrentQuizIndex((prev) => Math.min(questions.length - 1, prev + 1))}
             >
-              Next Question →
+              {selectedAnswers[currentQuizIndex] === undefined ? 'Choose an answer' : 'Next Question →'}
             </button>
           ) : !quizSubmitted ? (
             <button
@@ -1107,12 +1241,17 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
 
         {/* Quiz Result Banner */}
         {quizSubmitted && (
-          <div className={`lvl1-card-box lvl1-quiz-result-card ${quizScore >= 60 ? 'is-pass' : 'is-fail'}`}>
-            <h3>{quizScore >= 60 ? '🎉 Quiz Passed!' : '⚠️ Pass Threshold Not Reached'}</h3>
+          <div className={`lvl1-card-box lvl1-quiz-result-card ${passing ? 'is-pass' : 'is-fail'}`}>
+            <h3 className="lvl1-quiz-result-heading">
+              <Icon name={passing ? 'check-circle' : 'exclamation'} size={20} />
+              {passing ? 'Quiz passed' : attemptsUsed >= quizCfg.maxAttempts ? 'Both attempts used' : 'Pass threshold not reached'}
+            </h3>
             <p>
-              Your Score: <strong>{quizScore}%</strong> (Requirement: 60%)
+              Your Score: <strong>{quizScore}%</strong> (Requirement: {quizCfg.passPercent}%)
+              {attemptsUsed > 1 || quizBest > quizScore ? ` · Best retained: ${Math.max(quizBest, quizScore)}%` : ''} ·
+              {' '}Attempt {Math.max(1, attemptsUsed)} of {quizCfg.maxAttempts}
             </p>
-            {quizScore >= 60 ? (
+            {passing ? (
               <button
                 className="lvl1-primary-btn"
                 onClick={() => {
@@ -1122,10 +1261,32 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               >
                 Proceed to Worksheet Activity ➔
               </button>
-            ) : (
+            ) : canRetake ? (
               <button className="lvl1-outline-btn" onClick={handleRetakeQuiz}>
-                Retake Quiz Checkpoint
+                Retake with a New Random Set ({attemptsLeft} attempt{attemptsLeft === 1 ? '' : 's'} left)
               </button>
+            ) : (
+              <>
+                <p style={{ fontSize: 12, color: '#64748b', marginTop: 6 }}>
+                  Both standard attempts are used. Per programme rules, a facilitator-guided revision is
+                  required before a further attempt (Revise → Resubmit). Your evidence remains fully submittable
+                  for human review.
+                </p>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <button className="lvl1-outline-btn" onClick={handleFacilitatorReset}>
+                    Facilitator Revision: New Attempt
+                  </button>
+                  <button
+                    className="lvl1-outline-btn"
+                    onClick={() => {
+                      sound.playTap();
+                      setCurrentStage('activity');
+                    }}
+                  >
+                    Continue to Worksheet ➔
+                  </button>
+                </div>
+              </>
             )}
           </div>
         )}
@@ -2382,8 +2543,45 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
           </div>
         )}
 
-        {/* GENERIC WORKSHEET FOR LEVELS 09-24 */}
-        {levelId >= 9 && (
+        {/* GENERIC WORKSHEET FOR LEVELS 09-24 — now driven by the official
+            per-lesson Practical Worksheet activities in the content masters */}
+        {levelId >= 9 && (lesson.worksheetFields?.length ? (
+          <div className="lvl1-worksheet-fields-stack">
+            <div className="lvl1-card-box">
+              <h3 className="lvl1-card-subtitle">Practical Worksheet — Official Activities</h3>
+              <p className="lvl1-card-body" style={{ marginBottom: 10 }}>
+                Complete each activity from your Content Master for{' '}
+                <strong>{lesson.primaryEvidence}</strong>, applying{' '}
+                <code>{lesson.framework}</code>. Drafts are auto-saved.
+              </p>
+              {lesson.worksheetFields.map((f) => (
+                <div key={f.id} style={{ marginBottom: 12 }}>
+                  <label className="lvl1-field-label">
+                    Activity {f.id}: {f.labelKn?.trim() || f.labelEn}
+                  </label>
+                  <textarea
+                    className="lvl1-textarea"
+                    rows={2}
+                    value={genericWorksheet[levelId * 100 + f.id] || ''}
+                    onChange={(e) =>
+                      setGenericWorksheet({ ...genericWorksheet, [levelId * 100 + f.id]: e.target.value })
+                    }
+                    placeholder="Record your verified response / evidence..."
+                  />
+                </div>
+              ))}
+              <p className="field-hint-tip">
+                Tip: Reviewers verify the official activities were attempted with truthful, verifiable detail — matching structure and evidence before content polish.
+              </p>
+            </div>
+            <div className="lvl1-card-box">
+              <h3 className="lvl1-card-subtitle">Guided Session Note</h3>
+              <p className="lvl1-card-body" style={{ fontSize: 12 }}>
+                {lesson.guidedSession.duration} guided session · Next step: {lesson.guidedSession.closingCommitmentTemplate}
+              </p>
+            </div>
+          </div>
+        ) : (
           <div className="lvl1-worksheet-fields-stack">
             <div className="lvl1-card-box">
               <h3 className="lvl1-card-subtitle">Framework-Guided Evidence</h3>
@@ -2407,7 +2605,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               </p>
             </div>
           </div>
-        )}
+        ))}
 
         {/* Action Bar */}
         <div className="lvl1-bottom-bar">
@@ -2612,6 +2810,26 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     );
   };
 
+  if (isLevelLocked) {
+    return (
+      <div className="lvl1-screen-container lvl1-locked-screen">
+        <div className="lvl1-locked-card">
+          <div className="lvl1-locked-icon">🔒</div>
+          <h1 className="lvl1-locked-title">{lesson.title}</h1>
+          <p className="lvl1-locked-desc">
+            Finish the previous lesson first — AERS journeys unlock sequentially so your
+            evidence stays verified.
+          </p>
+          <div className="lvl1-locked-actions">
+            <button className="lvl1-primary-btn" onClick={() => navigate('/journey')}>
+              ← Back to Journey Map
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="lvl1-screen-container">
       {/* Top Header */}
@@ -2629,9 +2847,6 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
             ←
           </button>
           <div className="lvl1-nav-titles">
-            <span className="lvl1-nav-kicker">
-              LEVEL {lesson.numberStr} OF 24 · MODULE 0{levelId <= 4 ? 1 : levelId <= 8 ? 2 : levelId <= 12 ? 3 : levelId <= 16 ? 4 : levelId <= 20 ? 5 : 6}: {(levelId <= 4 ? 'CAREER CLARITY' : levelId <= 8 ? 'RÉSUMÉ READINESS' : levelId <= 12 ? 'COMMUNICATION READINESS' : levelId <= 16 ? 'APTITUDE READINESS' : levelId <= 20 ? 'WORKPLACE READINESS' : 'INTERVIEW READINESS')}
-            </span>
             <h1 className="lvl1-nav-title">{lesson.title}</h1>
           </div>
           <div className="lvl1-nav-actions">
@@ -2639,35 +2854,10 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
           </div>
         </div>
 
-        {/* Module Switcher Pills (All 6 modules) */}
-        <div style={{ display: 'flex', gap: '6px', padding: '6px 12px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', overflowX: 'auto' }}>
-          {[
-            { id: 1, label: 'M1: Career Clarity', nav: 1 },
-            { id: 2, label: 'M2: Résumé', nav: 5 },
-            { id: 3, label: 'M3: Communication', nav: 9 },
-            { id: 4, label: 'M4: Aptitude', nav: 13 },
-            { id: 5, label: 'M5: Workplace', nav: 17 },
-            { id: 6, label: 'M6: Interview', nav: 21 },
-          ].map((m) => {
-            const modNum = levelId <= 4 ? 1 : levelId <= 8 ? 2 : levelId <= 12 ? 3 : levelId <= 16 ? 4 : levelId <= 20 ? 5 : 6;
-            const active = modNum === m.id;
-            return (
-              <button
-                key={m.id}
-                className={`lvl1-outline-btn ${active ? 'is-active' : ''}`}
-                style={{ fontSize: '10px', padding: '4px 8px', height: 'auto', whiteSpace: 'nowrap', background: active ? '#0066f5' : '#ffffff', color: active ? '#ffffff' : '#475569', borderColor: active ? '#0066f5' : '#cbd5e1' }}
-                onClick={() => { sound.playTap(); navigate(`/journey/level/${m.nav}`); }}
-              >
-                {m.label} {active ? '' : `(L${String(m.nav).padStart(2, '0')})`}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Level Quick Switcher Strip — current module's 4 levels */}
-        <div className="lvl1-module-levels-strip" role="tablist" aria-label="Module Lessons">
+        {/* Lesson selector — the current module's lessons, titles only */}
+        <div className="lvl1-module-levels-strip" role="tablist" aria-label={`Lessons in ${moduleName}`}>
           {(() => {
-            const mod = levelId <= 4 ? 1 : levelId <= 8 ? 2 : levelId <= 12 ? 3 : levelId <= 16 ? 4 : levelId <= 20 ? 5 : 6;
+             const mod = moduleIdForVideo;
             const map: Record<number, { id: number; label: string }[]> = {
               1: [{ id: 1, label: 'Discovering Myself' }, { id: 2, label: 'Strengths-to-Career' }, { id: 3, label: 'Role Exploration' }, { id: 4, label: 'Career Action Plan' }],
               2: [{ id: 5, label: 'Purpose of Résumé' }, { id: 6, label: 'Writing Strong Content' }, { id: 7, label: 'Skills & Projects' }, { id: 8, label: 'Tailoring & Review' }],
@@ -2683,39 +2873,24 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 onClick={() => { sound.playTap(); navigate(`/journey/level/${item.id}`); }}
                 role="tab"
                 aria-selected={levelId === item.id}
+                title={item.label}
               >
-                <span className="lvl1-level-tab-num">L{item.id.toString().padStart(2, '0')}</span>
                 <span>{item.label}</span>
               </button>
             ));
           })()}
         </div>
 
-        {/* 6-Step Segmented Progress Bar */}
-        <div className="lvl1-nav-segments" aria-label="Progress across 6 milestones">
-          {[1, 2, 3, 4, 5, 6].map((step) => {
-            const isDone = completedSteps.includes(step);
-            const isCurrent = currentStepNum === step;
-            return (
-              <div
-                key={step}
-                className={`lvl1-nav-segment ${isDone ? 'is-completed' : ''} ${isCurrent ? 'is-current' : ''}`}
-                title={`Step ${step}: ${isDone ? 'Done' : isCurrent ? 'Active' : 'Pending'}`}
-              />
-            );
-          })}
-        </div>
-
-        {/* 6-Stage Horizontal Navigation Tabs */}
-        <nav className="lvl1-stage-tabs-scroll" aria-label="Lesson Stages">
+        {/* 6-Stage Horizontal Navigation Tabs (the single progress indicator) */}
+        <nav ref={stageTabsRef} className="lvl1-stage-tabs-scroll" aria-label="Lesson Stages">
           {[
-            { id: 'overview' as LessonStage, label: 'Overview', icon: '📋' },
-            { id: 'objectives' as LessonStage, label: 'Objectives', icon: '🎯' },
-            { id: 'notes' as LessonStage, label: 'Notes', icon: '📖' },
-            { id: 'video' as LessonStage, label: 'Video', icon: '🎬' },
-            { id: 'quiz' as LessonStage, label: 'Quiz', icon: '⚡' },
-            { id: 'activity' as LessonStage, label: 'Worksheet', icon: '✍️' },
-            { id: 'submission' as LessonStage, label: 'Evidence & Eval', icon: '📤' },
+            { id: 'overview' as LessonStage, label: 'Overview', icon: 'info' as IconName },
+            { id: 'objectives' as LessonStage, label: 'Objectives', icon: 'star' as IconName },
+            { id: 'notes' as LessonStage, label: 'Notes', icon: 'route' as IconName },
+            { id: 'video' as LessonStage, label: 'Video', icon: 'video' as IconName },
+            { id: 'quiz' as LessonStage, label: 'Quiz', icon: 'lightning' as IconName },
+            { id: 'activity' as LessonStage, label: 'Worksheet', icon: 'edit' as IconName },
+            { id: 'submission' as LessonStage, label: 'Evidence & Eval', icon: 'download' as IconName },
           ].map((tab) => {
             const isActive =
               currentStage === tab.id ||
@@ -2724,18 +2899,14 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
             return (
               <button
                 key={tab.id}
-                ref={(el) => {
-                  if (isActive && el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-                  }
-                }}
                 className={`lvl1-stage-tab-btn ${isActive ? 'is-active' : ''}`}
+                aria-current={isActive ? 'step' : undefined}
                 onClick={() => {
                   sound.playTap();
                   setCurrentStage(tab.id);
                 }}
               >
-                <span className="lvl1-stage-tab-icon">{tab.icon}</span>
+                <Icon name={tab.icon} size={15} strokeWidth={2} className="lvl1-stage-tab-icon" />
                 <span className="lvl1-stage-tab-text">{tab.label}</span>
               </button>
             );
