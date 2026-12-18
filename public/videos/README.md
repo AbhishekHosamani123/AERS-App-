@@ -1,6 +1,6 @@
 # AERS Journey Videos — Drop-in Manifest
 
-Expected layout (served at `videos/...` relative to BASE_URL by Vite `public/`):
+Expected layout (served at `/videos/...` by Vite `public/`):
 
 ```
 public/videos/
@@ -17,11 +17,11 @@ public/videos/
   Outro.mp4                                  (present)
 ```
 
-Path mapping in `LessonDetailScreen.tsx` (BASE_URL-relative so it resolves
-identically on web and inside the Android APK assets):
+Path mapping in `LessonDetailScreen.tsx` (`videoUrl()` in `src/data/videoMeta.ts`
+makes it root-absolute on web and relative inside the Android APK assets):
 
 ```
-`${import.meta.env.BASE_URL}videos/Module${moduleId}/Lesson${lessonInModule}/${language === 'kn' ? 'Kannada' : 'English'}.mp4`
+videoUrl(`videos/Module${moduleId}/Lesson${lessonInModule}/${language === 'kn' ? 'Kannada' : 'English'}.mp4`)
   where moduleId = 1..6, lessonInModule = 1..4, levelId = 1..24
 ```
 

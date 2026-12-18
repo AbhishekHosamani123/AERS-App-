@@ -11,7 +11,7 @@ import { MODULE_5_LESSONS } from '../data/module5Lessons';
 import { MODULE_6_LESSONS } from '../data/module6Lessons';
 
 import { CustomVideoPlayer } from '../components/video/CustomVideoPlayer';
-import { formatDuration, videoDuration } from '../data/videoMeta';
+import { formatDuration, videoDuration, videoUrl } from '../data/videoMeta';
 
 const ALL_LESSONS: Record<number, LessonData> = {
   ...MODULE_1_LESSONS,
@@ -468,14 +468,14 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
   const moduleIdForVideo = levelId <= 4 ? 1 : levelId <= 8 ? 2 : levelId <= 12 ? 3 : levelId <= 16 ? 4 : levelId <= 20 ? 5 : 6;
   const lessonInModule = levelId <= 4 ? levelId : levelId <= 8 ? levelId - 4 : levelId <= 12 ? levelId - 8 : levelId <= 16 ? levelId - 12 : levelId <= 20 ? levelId - 16 : levelId - 20;
   const moduleName = MODULE_NAMES[moduleIdForVideo];
-  // BASE_URL-relative so videos resolve identically on web (/) and inside the APK (file:///android_asset/www/)
-  const genericVideoSrc = `${import.meta.env.BASE_URL}videos/Module${moduleIdForVideo}/Lesson${lessonInModule}/${language === 'kn' ? 'Kannada' : 'English'}.mp4`;
+  const videoPath = `videos/Module${moduleIdForVideo}/Lesson${lessonInModule}/${language === 'kn' ? 'Kannada' : 'English'}.mp4`;
+  const genericVideoSrc = videoUrl(videoPath);
   const [videoLoadFailed, setVideoLoadFailed] = useState(false);
   const hasLiveVideo = !videoLoadFailed;
   const videoSrc = hasLiveVideo ? genericVideoSrc : undefined;
   // Real MP4 duration when the file is bundled and known; falls back to the
   // authored target duration otherwise (see src/data/videoMeta.ts).
-  const liveVideoDuration = videoDuration(genericVideoSrc) || (language === 'en' ? 233 : 408);
+  const liveVideoDuration = videoDuration(videoPath) || (language === 'en' ? 233 : 408);
 
   useEffect(() => {
     const container = stageTabsRef.current;

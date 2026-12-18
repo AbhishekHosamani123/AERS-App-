@@ -27,3 +27,13 @@ export function formatDuration(seconds: number): string {
 export function videoDuration(path: string): number | undefined {
   return VIDEO_DURATIONS[path];
 }
+
+/**
+ * Playable URL for a `videos/...` path. On the web it must be root-absolute:
+ * a relative URL would resolve against the route (/journey/level/1) and the SPA
+ * rewrite would answer with index.html instead of the MP4. Inside the APK
+ * (file:///android_asset/www/index.html) it must stay relative.
+ */
+export function videoUrl(path: string): string {
+  return window.location.protocol === 'file:' ? `./${path}` : `/${path}`;
+}
