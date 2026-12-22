@@ -18,6 +18,12 @@ export const BRAND = {
    */
   UNLOCK_ALL_CONTENT: true,
 
+  /**
+   * Example jobs, résumé score, certificate, leaderboard, mentor reviews, notifications, the
+   * institution dashboard and the old booking screens. Keep false until each one is real.
+   */
+  SHOW_SAMPLE_CONTENT: false as boolean,
+
   // Brand palette (single source of truth for the design tokens).
   PRIMARY_COLOR: '#0066F5',
   PRIMARY_COLOR_DARK: '#004EC4',

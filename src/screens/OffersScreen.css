@@ -805,3 +805,25 @@
   gap: 8px;
   background: #f8fafc;
 }
+
+/* Phone fit: two equal buttons, each on one line */
+.coupon__copy, .coupon__go { flex: 1; min-height: 40px; justify-content: center; padding-inline: 8px; white-space: nowrap; }
+.offers-modal__meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; }
+
+/* ---- Simple cards: level, title, stars. Everything else is under Details ---- */
+.offers__svctabs { gap: 0; overflow: visible; padding-inline: 8px; }
+.offers__svctab { flex: 1; justify-content: center; padding-inline: 4px; }
+.offers__svctab > svg { display: none; }
+.coupon__tag-row { flex-wrap: nowrap; justify-content: space-between; align-items: center; }
+.coupon__stars-row { font-size: 20px; letter-spacing: 3px; line-height: 1.2; }
+.coupon__notch { display: none; }
+.coupon__actions { border-top: 0; padding-top: 4px; }
+.offers__scroll { padding-inline: 12px; }
+.offers__dots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.offers__dots i { height: 8px; border-radius: 999px; background: #dbeafe; }
+.offers__dots i.is-on { background: #0066f5; }
+.offers-modal-backdrop { padding: 10px; }
+.offers-modal__meta-grid > :last-child:nth-child(odd), .offers-modal__grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+.offers__title--mywork { margin: 4px 0 12px; font-size: 20px; }
+.offers__empty-card .offers__rate-btn { margin-top: 14px; }

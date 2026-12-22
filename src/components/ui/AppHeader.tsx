@@ -1,3 +1,5 @@
+import { BRAND } from '../../branding/brand';
+import { readinessPct } from '../../lib/progress';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Logo } from '../brand/Logo';
@@ -11,7 +13,7 @@ export interface AppHeaderProps {
   subtitle?: string;
 }
 
-export function AppHeader({ unreadNotifs = 3, rightSlot, subtitle }: AppHeaderProps) {
+export function AppHeader({ unreadNotifs = BRAND.SHOW_SAMPLE_CONTENT ? 3 : 0, rightSlot, subtitle }: AppHeaderProps) {
   const navigate = useNavigate();
 
   return (
@@ -35,11 +37,11 @@ export function AppHeader({ unreadNotifs = 3, rightSlot, subtitle }: AppHeaderPr
             <button
               className="app-header__passportpill"
               onClick={() => navigate('/account')}
-              aria-label="Passport 78%"
-              title="AERS Passport (78% Readiness)"
+              aria-label={`Passport ${readinessPct()}%`}
+              title="AERS Passport"
             >
               <Icon name="shield" size={14} strokeWidth={2.4} />
-              <span>Passport <strong>78%</strong></span>
+              <span>Passport <strong>{readinessPct()}%</strong></span>
             </button>
             <button
               className="app-header__notifbtn"

@@ -9,16 +9,20 @@
         "EXPO_PUBLIC_WEB_URL": "https://aers-app.vercel.app"
       }
     },
-    "production-android": {
-      "android": {
-        "buildType": "apk"
+    "production-ios": {
+      "distribution": "store",
+      "env": {
+        "EXPO_PUBLIC_WEB_URL": "https://aers-app.vercel.app"
       }
     },
-    "production-ios": {
-      "distribution": "store"
-    },
     "production": {
-      "extends": "preview"
+      "distribution": "store",
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_WEB_URL": "https://aers-app.vercel.app"
+      }
     }
   },
   "submit": {

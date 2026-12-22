@@ -1,45 +1,18 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AERS_LEVELS, AERS_MODULES } from '../../data/journeyData';
+import { readJourney, TOTAL_LEVELS } from '../../lib/progress';
 import { assetUrl } from '../../utils/assetPath';
 import './LearningPathCTA.css';
 
-const STORAGE_KEY = 'aers_journey_progress_v4';
-
-interface ProgressState {
-  completedLevels: number[];
-  levelStars: Record<number, number>;
-  currentLevel: number;
-  passportUnlocked: boolean;
-  learnerName: string;
-}
-
-const DEFAULT_STATE: ProgressState = {
-  completedLevels: [1],
-  levelStars: { 1: 3 },
-  currentLevel: 2,
-  passportUnlocked: false,
-  learnerName: 'Alex Morgan',
-};
-
-function getStoredProgress(): ProgressState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return { ...DEFAULT_STATE, ...parsed };
-    }
-  } catch {}
-  return DEFAULT_STATE;
-}
 
 export function LearningPathCTA() {
   const navigate = useNavigate();
-  const progress = useMemo(() => getStoredProgress(), []);
+  const progress = useMemo(() => readJourney(), []);
 
   // Find active level data
   const currentLevel = useMemo(() => {
-    return AERS_LEVELS.find((l) => l.id === progress.currentLevel) || AERS_LEVELS[1] || AERS_LEVELS[0];
+    return AERS_LEVELS.find((l) => l.id === progress.currentLevel) || AERS_LEVELS[0];
   }, [progress.currentLevel]);
 
   // Find active module data
@@ -48,9 +21,9 @@ export function LearningPathCTA() {
   }, [currentLevel.moduleId]);
 
   // Calculate stats
-  const totalStars = Object.values(progress.levelStars || {}).reduce((acc, s) => acc + s, 0) || 3;
+  const totalStars = Object.values(progress.levelStars || {}).reduce((acc, s) => acc + s, 0);
   const completedCount = progress.completedLevels ? progress.completedLevels.length : 1;
-  const progressPct = Math.round((completedCount / 24) * 100) || 5;
+  const progressPct = Math.round((completedCount / 24) * 100);
 
   function handleResume() {
     if (currentLevel.id >= 1 && currentLevel.id <= 4) {
@@ -76,7 +49,7 @@ export function LearningPathCTA() {
         <div className="learning-cta-card__header-left">
           <div className="learning-cta-card__stage-pill">
             <span className="learning-cta-card__stage-dot" />
-            <span>CURRENT LEARNING STAGE</span>
+            <span>NOW LEARNING</span>
           </div>
 
           <div className="learning-cta-card__module-info">
@@ -93,26 +66,9 @@ export function LearningPathCTA() {
         </div>
 
         <div className="learning-cta-card__level-details">
-          <div className="learning-cta-card__status-pill">
-            <span className="learning-cta-card__status-dot" />
-            <span>IN PROGRESS</span>
-          </div>
           <h3 className="learning-cta-card__level-title">{currentLevel.title}</h3>
-          <p className="learning-cta-card__level-desc">{currentLevel.objective}</p>
         </div>
       </div>
-
-      {/* Skill Chips */}
-      {currentLevel.skills && currentLevel.skills.length > 0 && (
-        <div className="learning-cta-card__skills-wrap">
-          {currentLevel.skills.map((skill, i) => (
-            <span key={i} className="learning-cta-card__skill-chip">
-              <span className="learning-cta-card__skill-check">✓</span>
-              <span>{skill}</span>
-            </span>
-          ))}
-        </div>
-      )}
 
       {/* Overall Journey Progress */}
       <div className="learning-cta-card__progress-block">
@@ -135,7 +91,7 @@ export function LearningPathCTA() {
         <div className="learning-cta-card__stat-col">
           <span className="learning-cta-card__stat-icon">⭐</span>
           <div className="learning-cta-card__stat-text">
-            <strong>{totalStars} / 60</strong>
+            <strong>{totalStars} / 72</strong>
             <small>Stars Earned</small>
           </div>
         </div>
@@ -143,20 +99,10 @@ export function LearningPathCTA() {
         <div className="learning-cta-card__stat-divider" />
 
         <div className="learning-cta-card__stat-col">
-          <span className="learning-cta-card__stat-icon">🔥</span>
+          <span className="learning-cta-card__stat-icon">📘</span>
           <div className="learning-cta-card__stat-text">
-            <strong>7 Days</strong>
-            <small>Learning Streak</small>
-          </div>
-        </div>
-
-        <div className="learning-cta-card__stat-divider" />
-
-        <div className="learning-cta-card__stat-col">
-          <span className="learning-cta-card__stat-icon">🎓</span>
-          <div className="learning-cta-card__stat-text">
-            <strong>Passport</strong>
-            <small>Final Goal</small>
+            <strong>{completedCount} / {TOTAL_LEVELS}</strong>
+            <small>Levels Done</small>
           </div>
         </div>
       </div>

@@ -15,8 +15,9 @@ import { BRAND, BRAND_COPY } from '../branding/brand';
 import { assetUrl } from '../utils/assetPath';
 import { useAuth, updateProfile } from '../state/authStore';
 import { showToast } from '../state/toastStore';
+import { readinessPct } from '../lib/progress';
 import { PassportProgressCard } from '../components/passport/PassportProgressCard';
-import bannerImg from '../assets/banner.png';
+import bannerImg from '../assets/banner.jpg';
 import './AccountScreen.css';
 
 export function AccountScreen() {
@@ -32,9 +33,10 @@ export function AccountScreen() {
   const [certOpen, setCertOpen] = useState(false);
   const [mentorOpen, setMentorOpen] = useState(false);
   const [mentorDoubt, setMentorDoubt] = useState('');
-  const displayName = session?.name && session.name !== 'User' ? session.name : 'Krishna';
+  const readiness = readinessPct();
+  const displayName = session?.name && session.name !== 'User' ? session.name : 'Student';
   const [name, setName] = useState(displayName);
-  const [email, setEmail] = useState(session?.email ?? 'krishna@aers.in');
+  const [email, setEmail] = useState(session?.email ?? '');
   const [nameError, setNameError] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
 
@@ -95,7 +97,7 @@ export function AccountScreen() {
       >
         <div className="account__id">
           <h1>{displayName}</h1>
-          <span>+91 {session.phone}</span>
+          <span>{session.phone ? `+91 ${session.phone}` : session.email}</span>
           <small>{memberSince}</small>
         </div>
         <button className="account__edit" onClick={() => setEditOpen(true)} aria-label="Edit profile">
@@ -137,8 +139,8 @@ export function AccountScreen() {
             <path d="M104 70 C104 72 106.5 74 106.5 74 C106.5 74 104 76 104 78 C104 76 101.5 74 101.5 74 C101.5 74 104 72 104 70 Z" fill="#3b82f6" fillOpacity="0.25" />
           </svg>
 
-          {/* LEFT — Profile: Circular photo with prominent 78% smooth gradient blue readiness ring */}
-          <div className="account__passport-avatar-wrap" title="Krishna · 78% Readiness">
+          {/* LEFT — Profile: Circular photo with smooth gradient blue readiness ring */}
+          <div className="account__passport-avatar-wrap" title={`${displayName} · ${readiness}% Readiness`}>
             <svg className="account__passport-ring-svg" viewBox="0 0 88 88">
               <defs>
                 <linearGradient id="passportBlueGrad" x1="75%" y1="0%" x2="0%" y2="50%">
@@ -157,7 +159,7 @@ export function AccountScreen() {
                 stroke="#dbeafe"
                 strokeWidth="4.5"
               />
-              {/* 78% Filled smooth gradient blue arc (Deep AERS blue → Bright royal blue → Light blue) */}
+              {/* Smooth gradient blue arc (Deep AERS blue → Bright royal blue → Light blue) */}
               <circle
                 cx="44"
                 cy="44"
@@ -166,16 +168,15 @@ export function AccountScreen() {
                 stroke="url(#passportBlueGrad)"
                 strokeWidth="4.5"
                 strokeDasharray="238.76"
-                strokeDashoffset="52.53"
+                strokeDashoffset={238.76 * (1 - readiness / 100)}
                 strokeLinecap="round"
                 transform="rotate(-90 44 44)"
               />
             </svg>
-            <img
-              src={assetUrl('/students/student1.jpg')}
-              alt="Krishna Profile"
+            {BRAND.SHOW_SAMPLE_CONTENT ? <img src={assetUrl('/students/student1.jpg')}
+              alt={`${displayName} Profile`}
               className="account__passport-avatar-img"
-            />
+            /> : <span className="account__passport-avatar-img account__initial" aria-hidden="true">{displayName.charAt(0).toUpperCase()}</span>}
           </div>
 
           {/* CENTER/RIGHT — Passport Information */}
@@ -183,21 +184,20 @@ export function AccountScreen() {
             <div className="account__passport-badge">
               <Icon name="shield" size={16} strokeWidth={2.2} />
               <span className="account__passport-title">Passport</span>
-              <span className="account__passport-pill">6 Areas</span>
             </div>
 
             <div className="account__passport-stats">
-              <strong className="account__passport-amt">78%</strong>
-              <span className="account__passport-label">Readiness across 6 fields</span>
+              <strong className="account__passport-amt">{readiness}%</strong>
             </div>
 
             <div className="account__passport-action">
-              <span>View readiness in all 6 areas →</span>
+              <span>View details →</span>
             </div>
           </div>
         </section>
 
         {/* Career & Readiness Hub */}
+        {BRAND.SHOW_SAMPLE_CONTENT && (
         <section className="account__group" aria-label="Career & Readiness">
           <h2 className="account__grouptitle">Career & Readiness</h2>
           {/* 1. Resume builder */}
@@ -212,7 +212,6 @@ export function AccountScreen() {
               </svg>
             }
             label="Resume builder"
-            hint="Score 90/100 · ATS optimized"
             badge="ATS 90%"
             badgeColor="green"
             onClick={() => setResumeOpen(true)}
@@ -226,7 +225,6 @@ export function AccountScreen() {
               </svg>
             }
             label="Jobs"
-            hint="14 matching openings"
             badge="14 Active"
             badgeColor="blue"
             onClick={() => setJobsOpen(true)}
@@ -240,7 +238,6 @@ export function AccountScreen() {
               </svg>
             }
             label="Certificate"
-            hint="Module 1 Career Clarity Verified"
             badge="Verified"
             badgeColor="purple"
             onClick={() => setCertOpen(true)}
@@ -253,7 +250,6 @@ export function AccountScreen() {
               </svg>
             }
             label="Placement"
-            hint="Readiness 78% · Tier-1 Eligible"
             badge="Eligible"
             badgeColor="amber"
             onClick={() => {
@@ -262,40 +258,27 @@ export function AccountScreen() {
             }}
           />
         </section>
+        )}
 
         {/* Communication & Student Services */}
         <section className="account__group" aria-label="Communication & Tools">
-          <h2 className="account__grouptitle">Communication & Tools</h2>
-          {/* 6. Messages (messages are nothing but notifications) */}
-          <MenuRow
-            icon="bell"
-            label="Messages"
-            hint="Notifications & live updates"
-            badge="3 New"
-            badgeColor="blue"
-            onClick={() => navigate('/notifications')}
-          />
-          {/* 7. Calendar */}
-          <MenuRow
-            icon="calendar"
-            label="Calendar"
-            hint="Lectures, mock tests & events"
-            onClick={() => navigate('/trips')}
-          />
-          {/* 8. Ask questions to mentor */}
+          {BRAND.SHOW_SAMPLE_CONTENT && <h2 className="account__grouptitle">Communication & Tools</h2>}
+          {/* 8. Ask a mentor */}
+          {BRAND.SHOW_SAMPLE_CONTENT && (
           <MenuRow
             customIcon={
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
               </svg>
             }
-            label="Ask questions to mentor"
-            hint="Direct faculty doubt resolution"
+            label="Ask a mentor"
             badge="Online"
             badgeColor="green"
             onClick={() => setMentorOpen(true)}
           />
+          )}
           {/* Institution Dashboard */}
+          {BRAND.SHOW_SAMPLE_CONTENT && (
           <MenuRow
             customIcon={
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -306,25 +289,18 @@ export function AccountScreen() {
               </svg>
             }
             label="AERS Institution Dashboard"
-            hint="Placement analytics & faculty portal"
             badge="Portal"
             badgeColor="blue"
             onClick={() => navigate('/dashboard')}
           />
+          )}
           {/* 9. Settings */}
           <MenuRow
             icon="settings"
             label="Settings"
-            hint="App & security preferences"
             onClick={() => navigate('/account/settings')}
           />
           {/* 10. Report issue */}
-          <MenuRow
-            icon="help"
-            label="Report issue"
-            hint="Student helpdesk & support"
-            onClick={() => navigate('/help')}
-          />
         </section>
 
         <p className="account__about">{BRAND_COPY.aboutText}</p>
@@ -355,8 +331,10 @@ export function AccountScreen() {
             value={email}
             error={emailError}
             onChange={(e) => setEmail(e.target.value)}
+            disabled
+            hint="You log in with this email"
           />
-          <TextField label="Mobile number" prefix="+91" value={session.phone} disabled hint="Contact support to change your number" />
+          {session.phone && <TextField label="Mobile number" prefix="+91" value={session.phone} disabled />}
         </div>
       </Sheet>
 
@@ -368,13 +346,6 @@ export function AccountScreen() {
         footer={
           <div className="account__sheet-footer-actions">
             <Button
-              variant="secondary"
-              block
-              onClick={handleClosePassport}
-            >
-              Close
-            </Button>
-            <Button
               variant="primary"
               block
               onClick={() => {
@@ -382,7 +353,7 @@ export function AccountScreen() {
                 navigate('/journey');
               }}
             >
-              Improve Scores in Journey →
+              Go to Journey →
             </Button>
           </div>
         }
@@ -404,9 +375,6 @@ export function AccountScreen() {
         title="Resume Builder"
         footer={
           <div className="account__sheet-footer-actions">
-            <Button variant="secondary" block onClick={() => setResumeOpen(false)}>
-              Close
-            </Button>
             <Button
               variant="primary"
               block
@@ -425,26 +393,25 @@ export function AccountScreen() {
             <div className="account__resume-score-val">90<span>/100</span></div>
             <div className="account__resume-score-info">
               <strong>High ATS Compatibility</strong>
-              <p>Your resume matches 94% of keywords in Target Career Roles.</p>
+              
             </div>
           </div>
           <div className="account__resume-sections">
-            <h4>Generated Sections</h4>
             <div className="account__resume-sec-item">
-              <span>✓ Profile Summary (Career Clarity aligned)</span>
-              <strong>Complete</strong>
+              <span>✓ Profile Summary</span>
+              <strong>Done</strong>
             </div>
             <div className="account__resume-sec-item">
               <span>✓ Core Competencies (6/6 Verified)</span>
-              <strong>Complete</strong>
+              <strong>Done</strong>
             </div>
             <div className="account__resume-sec-item">
               <span>✓ Technical Skills & Frameworks</span>
-              <strong>Complete</strong>
+              <strong>Done</strong>
             </div>
             <div className="account__resume-sec-item">
               <span>✓ Education & Academic Credentials</span>
-              <strong>Complete</strong>
+              <strong>Done</strong>
             </div>
           </div>
         </div>
@@ -455,11 +422,6 @@ export function AccountScreen() {
         open={jobsOpen}
         onClose={() => setJobsOpen(false)}
         title="Jobs & Campus Openings"
-        footer={
-          <Button block variant="secondary" onClick={() => setJobsOpen(false)}>
-            Close
-          </Button>
-        }
       >
         <div className="account__jobs-list">
           <div className="account__job-card">
@@ -521,9 +483,6 @@ export function AccountScreen() {
         title="Verified Certificate"
         footer={
           <div className="account__sheet-footer-actions">
-            <Button variant="secondary" block onClick={() => setCertOpen(false)}>
-              Close
-            </Button>
             <Button
               variant="primary"
               block
@@ -564,12 +523,9 @@ export function AccountScreen() {
       <Sheet
         open={mentorOpen}
         onClose={() => setMentorOpen(false)}
-        title="Ask Questions to Mentor"
+        title="Ask a mentor"
         footer={
           <div className="account__sheet-footer-actions">
-            <Button variant="secondary" block onClick={() => setMentorOpen(false)}>
-              Cancel
-            </Button>
             <Button
               variant="primary"
               block
@@ -578,7 +534,7 @@ export function AccountScreen() {
                   showToast('Please type your question or doubt first', 'error');
                   return;
                 }
-                showToast('Question sent to Prof. K. Venkatesh. You will receive an alert in Messages.', 'success');
+                showToast('Question sent to Prof. K. Venkatesh. You will get a notification.', 'success');
                 setMentorDoubt('');
                 setMentorOpen(false);
               }}
@@ -608,7 +564,7 @@ export function AccountScreen() {
             onChange={(e) => setMentorDoubt(e.target.value)}
           />
           <small className="account__mentor-note">
-            Mentors usually respond within 2 to 4 hours. Response will appear in your <strong>Messages</strong> tab.
+            The answer comes in your notifications.
           </small>
         </div>
       </Sheet>
@@ -643,16 +599,16 @@ function MenuRow({
         {customIcon ? customIcon : icon ? <Icon name={icon} size={18} /> : null}
       </span>
       <span className="menurow__label">
+        <span className="menurow__line">
         <span className="menurow__label-text">{label}</span>
         {badge && (
           <sup className={`menurow__badge ${badgeColor ? `menurow__badge--${badgeColor}` : ''}`}>
             {badge}
           </sup>
         )}
+        </span>
+        {hint && <span className="menurow__hint">{hint}</span>}
       </span>
-      {hint ? (
-        <span className="menurow__hint">{hint}</span>
-      ) : undefined}
       <Icon name="chevron-right" size={16} />
     </button>
   );

@@ -6,6 +6,7 @@
  * Swapping these for real HTTP calls later requires no UI changes.
  */
 
+import { BRAND } from '../branding/brand';
 import { generateServices, OFFERS, OPERATORS } from '../mock';
 import type {
   Amenity,
@@ -350,6 +351,7 @@ export function refundEstimate(departISO: string, departTime: string, paid: numb
 /* ------------------------------ Notifications ------------------------------ */
 
 export async function listNotifications(): Promise<AppNotification[]> {
+  if (!BRAND.SHOW_SAMPLE_CONTENT) return [];
   await delay(250);
   const stored = readStore<AppNotification[]>(NOTIF_KEY, NOTIFICATIONS);
   if (stored.length) return stored;

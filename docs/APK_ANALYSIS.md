@@ -1,3 +1,5 @@
+> **Out of date.** The app now has real accounts and loads from the live site. Follow [PUBLISH.md](../PUBLISH.md) instead.
+
 # APK Analysis Report — Phase 1 Findings
 
 **APK analyzed:** `uptodown-in.redbus.android.apk` (15.5 MB)

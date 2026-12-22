@@ -1855,3 +1855,76 @@
 .lvl1-locked-actions .lvl1-primary-btn {
   width: 100%;
 }
+
+/* Phone fit: show the whole lesson name */
+.lvl1-nav-title { white-space: normal; overflow: visible; text-overflow: clip; display: block; -webkit-line-clamp: none; }
+@media (max-width: 400px) { .lvl1-nav-title { font-size: 14px; } }
+
+/* ---- Simple lesson: icons first, reading folded away, no box inside a box ---- */
+.lvl1-nav-title { font-size: 17px; }
+.lvl1-nav-actions button.lang-badge-pill { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; white-space: nowrap; }
+.lvl1-stage-tabs-scroll { display: flex; gap: 4px; overflow: visible; }
+.lvl1-stage-tab-btn { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: 0; }
+.lvl1-stage-tab-btn .lvl1-stage-tab-text { display: none; }
+.lvl1-stage-tab-btn.is-active { flex: 0 0 auto; padding-inline: 12px; }
+.lvl1-stage-tab-btn.is-active .lvl1-stage-tab-text { display: inline; }
+.lvl1-stage-tab-btn svg { flex: none; }
+.lvl1-time-badge { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.lvl1-hero-milestone__pill-row { display: flex; gap: 8px; justify-content: flex-start; }
+.lvl1-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lvl1-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 16px 4px 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; font-size: 12.5px; color: #0f172a; transition: transform 0.15s ease; }
+.lvl1-tile:active { transform: scale(0.96); }
+.lvl1-tile__icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: #eff6ff; color: #0066f5; }
+.lvl1-tile.is-current { border: 2px solid #0066f5; padding: 15px 3px 11px; }
+.lvl1-tile.is-done .lvl1-tile__icon { background: #ecfdf5; color: #059669; }
+.lvl1-tile__done { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #059669; color: #fff; font-size: 11px; font-weight: 800; }
+.lvl1-checks { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0; font-size: 14px; line-height: 1.45; }
+.lvl1-checks li { display: flex; gap: 10px; }
+.lvl1-checks li::before { content: '✓'; flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #ecfdf5; color: #059669; font-size: 12px; font-weight: 800; }
+.lvl1-flow { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 4px 0; }
+.lvl1-flow span { position: relative; padding: 9px 18px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 13px; font-weight: 700; text-align: center; }
+.lvl1-flow span + span::before { content: '↓'; position: absolute; left: 50%; top: -21px; transform: translateX(-50%); color: #93c5fd; }
+.lvl1-fold { padding-block: 0 !important; }
+.lvl1-fold summary { display: flex; align-items: center; gap: 8px; min-height: 52px; font-size: 14.5px; font-weight: 700; color: var(--lesson-ink); cursor: pointer; list-style: none; }
+.lvl1-fold summary::-webkit-details-marker { display: none; }
+.lvl1-fold summary::after { content: ''; width: 8px; height: 8px; margin-left: auto; margin-right: 4px; border: solid #94a3b8; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s ease; flex: none; }
+.lvl1-fold[open] summary::after { transform: rotate(225deg); }
+.lvl1-fold[open] > :last-child { margin-bottom: 16px; }
+.lvl1-saved { color: #059669; font-weight: 600; }
+.yt-lang-chip { display: none; }
+.lvl1-upload-actions-row { display: grid; gap: 8px; }
+.lvl1-upload-actions-row > * { width: 100%; justify-content: center; flex-direction: row; }
+@media (max-width: 480px) {
+  .lvl1-main-scroll { padding-inline: 8px !important; }
+  .lvl1-card-box { padding-inline: 14px !important; }
+  .lvl1-worksheet-fields-stack .canvas-role-card { padding: 10px 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  .lvl1-worksheet-fields-stack { display: grid; gap: 10px; }
+}
+.lvl1-outline-btn { display: inline-flex; align-items: center; gap: 8px; }
+.lvl1-upload-empty-box { display: grid; gap: 12px; }
+.lvl1-checkbox-label { display: flex; gap: 12px; align-items: flex-start; }
+.lvl1-checkbox-label input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #0066f5; }
+.lvl1-worksheet-fields-stack textarea { field-sizing: content; min-height: 76px; }
+@media (max-width: 480px) {
+  /* The page header already has the language button */
+  .yt-lang-btn { display: none !important; }
+  .lvl1-worksheet-fields-stack .canvas-role-card { margin-bottom: 6px !important; }
+  .lvl1-worksheet-fields-stack .lvl1-worksheet-fields-stack { gap: 8px; }
+}
+
+/* ---- Attached worksheet and "level done" ---- */
+.lvl1-uploaded-file-banner { display: flex; align-items: center; gap: 12px; }
+.lvl1-file-icon-box { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #ecfdf5; color: #059669; }
+.lvl1-file-info-col { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.lvl1-file-name { font-size: 14px; color: #0f172a; }
+.lvl1-file-meta { font-size: 12px; color: #64748b; }
+.lvl1-file-remove-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #f1f5f9; color: #475569; }
+.lvl1-status-banner-card { display: grid; justify-items: center; gap: 14px; padding: 32px 16px 20px; background: #fff; border: 1px solid #dbeafe; border-radius: 20px; text-align: center; }
+.lvl1-status-badge-icon { font-size: 52px; line-height: 1; animation: lvl1-done-pop 0.5s cubic-bezier(0.34, 1.36, 0.64, 1) both; }
+.lvl1-status-title { margin: 0; font-size: 24px; color: #0f172a; }
+.lvl1-award-card { display: grid; gap: 6px; font-size: 13px; color: #64748b; }
+.lvl1-award-star { font-size: 36px; letter-spacing: 6px; color: #f59e0b; animation: lvl1-done-pop 0.5s 0.15s cubic-bezier(0.34, 1.36, 0.64, 1) both; }
+.lvl1-award-card strong { font-size: 18px; color: #0066f5; }
+.lvl1-continue-btn { width: 100%; }
+@keyframes lvl1-done-pop { from { opacity: 0; transform: scale(0.6); } }
+@media (prefers-reduced-motion: reduce) { .lvl1-status-badge-icon, .lvl1-award-star { animation: none; } }

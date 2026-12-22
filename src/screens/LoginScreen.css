@@ -117,3 +117,30 @@
 .otp__resendbtn:hover {
   text-decoration: underline;
 }
+
+/* Email login */
+.login__form { display: flex; flex-direction: column; gap: var(--sp-lg); }
+.login__link { color: var(--c-primary); font-weight: 700; }
+.login__link--end { align-self: flex-end; font-size: 12.5px; padding: 4px 0; margin-top: calc(var(--sp-sm) * -1); }
+.login__password { position: relative; }
+.login__eye { position: absolute; right: 4px; top: 24px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--c-text-tertiary); }
+.login__eye[aria-pressed='true'] { color: var(--c-primary); }
+.login__password input { padding-right: 40px; }
+.login__error { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--c-danger); }
+.login__error svg { flex: none; }
+.login__notice { font-size: 12.5px; line-height: 1.5; padding: 10px var(--sp-md); border-radius: var(--r-md); background: var(--c-primary-soft); }
+.login__check { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; line-height: 1.5; color: var(--c-text-secondary); }
+.login__check input { width: 20px; height: 20px; flex: none; accent-color: var(--c-primary); }
+.login__copy strong { overflow-wrap: anywhere; }
+.otp-field { position: relative; }
+.otp-field .otp-boxes { margin-top: 0; }
+.otp-field__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+.legal { flex: 1; overflow-y: auto; padding: var(--sp-lg); font-size: 14px; line-height: 1.6; color: var(--c-text-secondary); }
+.legal h1 { font-size: 22px; font-weight: 800; color: var(--c-text); }
+.legal h2 { font-size: 15px; font-weight: 800; color: var(--c-text); margin: 18px 0 4px; }
+.legal ul, .legal ol { padding-left: 18px; list-style: revert; }
+.legal p { margin-top: 6px; }
+.boot { min-height: 85dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; font-size: 14px; color: var(--c-text-secondary); }
+.boot img { animation: boot 1.4s ease-in-out infinite alternate; }
+@keyframes boot { from { transform: scale(0.94); opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .boot img { animation: none; } }

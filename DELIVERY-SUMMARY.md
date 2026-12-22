@@ -1,3 +1,5 @@
+> **Out of date.** The app now has real accounts and loads from the live site. Follow [PUBLISH.md](PUBLISH.md) instead.
+
 # AERS — Production Delivery Summary (v1.3.0)
 
 **Date:** 6 Nov 2026 · **Package:** `in.aers.app` · **versionCode 4 / versionName 1.3.0**

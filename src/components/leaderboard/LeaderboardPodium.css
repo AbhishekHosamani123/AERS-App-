@@ -996,3 +996,16 @@
   }
 }
 
+
+/* Hold the entrance on its first frame until the photos are ready */
+.leaderboard-card.is-waiting,
+.leaderboard-card.is-waiting * { animation-play-state: paused !important; }
+/* Confetti stays around the podium, off the words */
+.chip--1 { top: 118px; left: 74px; }
+.chip--2 { top: 134px; }
+.chip--3 { top: 112px; right: 74px; }
+.chip--4 { top: 134px; }
+.chip--5 { top: 104px; left: 118px; }
+.chip--6 { top: 106px; right: 118px; }
+.chip--7, .chip--8 { display: none; }
+.podium-rank-pill { font-size: 10.5px; white-space: nowrap; }

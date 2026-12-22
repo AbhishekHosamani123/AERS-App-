@@ -1,10 +1,11 @@
 import React from 'react';
+import { BRAND } from '../../branding/brand';
+import { readinessPct, readJourney } from '../../lib/progress';
 import './PassportProgressCard.css';
 
 export interface ReadinessField {
   id: string;
   title: string;
-  subtitle: string;
   percentage: number;
   metricLabel: string;
   themeColor: string;
@@ -16,7 +17,6 @@ export const READINESS_FIELDS: ReadinessField[] = [
   {
     id: 'career-clarity',
     title: 'Career Clarity and Self Discovery',
-    subtitle: 'Identity, Values & Role Fit',
     percentage: 84,
     metricLabel: '4 / 4 Levels Complete',
     themeColor: '#6366f1',
@@ -31,7 +31,6 @@ export const READINESS_FIELDS: ReadinessField[] = [
   {
     id: 'resume-readiness',
     title: 'Resume Readiness',
-    subtitle: 'Build ATS Friendly Resume',
     percentage: 90,
     metricLabel: 'Completed',
     themeColor: '#f97316',
@@ -48,7 +47,6 @@ export const READINESS_FIELDS: ReadinessField[] = [
   {
     id: 'communication',
     title: 'Communication',
-    subtitle: 'English, GD, Presentation',
     percentage: 76,
     metricLabel: '31 / 41 Topics',
     themeColor: '#10b981',
@@ -65,7 +63,6 @@ export const READINESS_FIELDS: ReadinessField[] = [
   {
     id: 'aptitude-readiness',
     title: 'Aptitude Readiness',
-    subtitle: 'Quant, Reasoning, DI, Verbal',
     percentage: 82,
     metricLabel: '42 / 51 Topics',
     themeColor: '#8b5cf6',
@@ -81,7 +78,6 @@ export const READINESS_FIELDS: ReadinessField[] = [
   {
     id: 'workplace-readiness',
     title: 'Workplace Readiness',
-    subtitle: 'Corporate Ethics & Teamwork',
     percentage: 72,
     metricLabel: '17 / 24 Modules',
     themeColor: '#06b6d4',
@@ -96,7 +92,6 @@ export const READINESS_FIELDS: ReadinessField[] = [
   {
     id: 'interview-readiness',
     title: 'Interview Readiness',
-    subtitle: 'HR, Technical, Mock Interviews',
     percentage: 64,
     metricLabel: '18 / 25 Topics',
     themeColor: '#2563eb',
@@ -119,18 +114,23 @@ export function PassportProgressCard({
   onActionClick,
   showCardHeader = true,
 }: PassportProgressCardProps) {
-  // Average across all 6 fields = 78%
-  const overallAverage = Math.round(
-    READINESS_FIELDS.reduce((acc, curr) => acc + curr.percentage, 0) / READINESS_FIELDS.length
-  );
+  const done = readJourney().completedLevels;
+  // The six areas are the six modules, four levels each.
+  const fields = BRAND.SHOW_SAMPLE_CONTENT
+    ? READINESS_FIELDS
+    : READINESS_FIELDS.map((f, i) => {
+        const n = done.filter((id) => Math.ceil(id / 4) === i + 1).length;
+        return { ...f, percentage: n * 25, metricLabel: `${n} / 4 Levels` };
+      });
+  const overallAverage = readinessPct();
 
   return (
     <div className="learning-progress-card">
       {showCardHeader && (
         <div className="learning-progress-card__head">
           <div className="learning-progress-card__title-wrap">
-            <h3 className="learning-progress-card__title">Your Learning Progress</h3>
-            <span className="learning-progress-card__badge">Overall {overallAverage}%</span>
+            <h3 className="learning-progress-card__title">Overall</h3>
+            <span className="learning-progress-card__badge">{overallAverage}%</span>
           </div>
           {onActionClick && (
             <button
@@ -145,7 +145,7 @@ export function PassportProgressCard({
       )}
 
       <div className="learning-progress-card__list">
-        {READINESS_FIELDS.map((field) => (
+        {fields.map((field) => (
           <div key={field.id} className="learning-progress-card__item">
             {/* Left Icon with tinted container */}
             <div
@@ -158,7 +158,6 @@ export function PassportProgressCard({
             {/* Middle Title & Subtitle */}
             <div className="learning-progress-card__details">
               <h4 className="learning-progress-card__item-title">{field.title}</h4>
-              <p className="learning-progress-card__item-subtitle">{field.subtitle}</p>
             </div>
 
             {/* Right Metrics & Progress Bar */}

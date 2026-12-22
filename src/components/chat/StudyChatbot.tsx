@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { sendStudyQuestion, type ChatMessage } from '../../services/groqService';
+import { KeyError, sendStudyQuestion, type ChatMessage } from '../../services/groqService';
+import { readGroqKey, removeGroqKey } from '../../services/groqKey';
+import { GroqKeySetup } from './GroqKeySetup';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { Icon } from '../icons/Icon';
 import { showToast } from '../../state/toastStore';
@@ -7,11 +9,13 @@ import './StudyChatbot.css';
 
 const STORAGE_KEY = 'aers_study_chat_v2';
 
+const SUGGESTIONS = ['How do I finish a level?', 'What is the Employability Passport?', 'What should I do next?', 'How do I change my phone?'];
+
 const INITIAL_GREETING: ChatMessage = {
   id: 'init-msg-1',
   role: 'assistant',
   timestamp: Date.now(),
-  content: `Hi! I'm your AI Study Mentor. Ask me any study question, coding problem, engineering doubt, or interview prep tip.`,
+  content: 'Hi! How can I help you with AERS?',
 };
 
 export function StudyChatbot() {
@@ -20,7 +24,7 @@ export function StudyChatbot() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed.map((m) => (m.id === INITIAL_GREETING.id ? INITIAL_GREETING : m));
       }
     } catch {
       // ignore
@@ -30,6 +34,8 @@ export function StudyChatbot() {
 
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [hasKey, setHasKey] = useState(() => readGroqKey() !== '');
+  const [keyNotice, setKeyNotice] = useState('');
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -41,7 +47,7 @@ export function StudyChatbot() {
         behavior: 'smooth',
       });
     }
-  }, [messages, loading]);
+  }, [messages, loading, hasKey]);
 
   // Persist messages to local storage
   useEffect(() => {
@@ -52,8 +58,8 @@ export function StudyChatbot() {
     }
   }, [messages]);
 
-  const handleSend = async () => {
-    const textToSend = input.trim();
+  const handleSend = async (suggestion?: string) => {
+    const textToSend = (suggestion ?? input).trim();
     if (!textToSend || loading) return;
 
     const userMessage: ChatMessage = {
@@ -78,16 +84,24 @@ export function StudyChatbot() {
       };
       setMessages([...newHistory, botMessage]);
     } catch (err: any) {
+      if (err instanceof KeyError) {
+        removeGroqKey();
+        setKeyNotice(err.message);
+        setHasKey(false);
+        setMessages(messages);
+        setInput(textToSend);
+        return;
+      }
       const errorMessage: ChatMessage = {
         id: `err-${Date.now()}`,
         role: 'assistant',
         content: `⚠️ ${
-          err?.message || 'Unable to connect to AI study service right now. Please try again.'
+          err?.message || 'Unable to connect to the assistant right now. Please try again.'
         }`,
         timestamp: Date.now(),
       };
       setMessages([...newHistory, errorMessage]);
-      showToast('Error getting AI response', 'error');
+      showToast('Could not get an answer', 'error');
     } finally {
       setLoading(false);
     }
@@ -102,8 +116,34 @@ export function StudyChatbot() {
     }
   };
 
+  const header = (
+    <div className="study-bot__head">
+      <span className="study-bot__avatar"><Icon name="chat" size={20} /></span>
+      <div className="study-bot__who">
+        <h1>AERS Assistant</h1>
+        <p><i className={hasKey ? 'is-on' : ''} />{hasKey ? 'Ready to help' : 'Add your Groq key to start'}</p>
+      </div>
+      {hasKey && (
+        <>
+          <button type="button" className="study-bot__headbtn" aria-label="Clear chat" onClick={() => { if (window.confirm('Clear this chat?')) setMessages([INITIAL_GREETING]); }}><Icon name="trash" size={18} /></button>
+          <button type="button" className="study-bot__headbtn" aria-label="Change Groq key" onClick={() => { if (window.confirm('Remove your Groq key from this phone? You can paste a new one.')) { removeGroqKey(); setKeyNotice(''); setHasKey(false); } }}><Icon name="lock" size={18} /></button>
+        </>
+      )}
+    </div>
+  );
+
+  if (!hasKey) {
+    return (
+      <div className="study-bot">
+        {header}
+        <GroqKeySetup notice={keyNotice} onReady={() => { setHasKey(true); showToast('Chat is ready', 'success'); }} />
+      </div>
+    );
+  }
+
   return (
     <div className="study-bot">
+      {header}
       {/* Chat Messages Feed — Pure User Messages & AI Responses */}
       <div className="study-bot__messages" ref={chatContainerRef}>
         {messages.map((m) => {
@@ -133,7 +173,7 @@ export function StudyChatbot() {
                       type="button"
                       title="Copy response"
                     >
-                      <Icon name="share" size={12} />
+                      <Icon name="copy" size={12} />
                       <span>Copy</span>
                     </button>
                   </div>
@@ -143,6 +183,11 @@ export function StudyChatbot() {
           );
         })}
 
+        {messages.length === 1 && !loading && (
+          <div className="study-bot__suggest">
+            {SUGGESTIONS.map((q) => <button key={q} type="button" onClick={() => handleSend(q)}>{q}</button>)}
+          </div>
+        )}
         {/* Loading Indicator */}
         {loading && (
           <div className="study-bot__item study-bot__item--ai">
@@ -169,7 +214,7 @@ export function StudyChatbot() {
           <input
             ref={inputRef}
             type="text"
-            placeholder="Ask a study question..."
+            placeholder="Ask about AERS..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={loading}

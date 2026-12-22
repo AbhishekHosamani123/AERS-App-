@@ -12,6 +12,7 @@ import {
 import { JourneyTrackSvg } from '../components/journey/JourneyTrackSvg';
 import { PodiumNode } from '../components/journey/PodiumNode';
 import { sound } from '../utils/sound';
+import { newJourney } from '../lib/progress';
 import journeyBgImg from '../assets/new_journey_baground.png';
 import lastBookImg from '../assets/last_book.png';
 import './JourneyScreen.css';
@@ -27,14 +28,7 @@ interface ProgressState {
 
 const STORAGE_KEY = 'aers_journey_progress_v4';
 
-const DEFAULT_STATE: ProgressState = {
-  completedLevels: [1],
-  levelStars: { 1: 3 },
-  currentLevel: 2,
-  passportUnlocked: false,
-  soundEnabled: true,
-  learnerName: 'Alex Morgan',
-};
+const DEFAULT_STATE: ProgressState = newJourney();
 
 function loadProgress(): ProgressState {
   try {
@@ -63,7 +57,6 @@ export function JourneyScreen() {
   const [showStartModal, setShowStartModal] = useState(false);
   const [activeSignInfo, setActiveSignInfo] = useState<{ title: string; subtitle: string; text: string } | null>(null);
   const [confettiActive, setConfettiActive] = useState(false);
-  const [showDevMenu, setShowDevMenu] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   // UX: transient feedback when tapping a locked level
   const [unlockToast, setUnlockToast] = useState<string | null>(null);
@@ -262,29 +255,6 @@ export function JourneyScreen() {
     setShowPassport(true);
   };
 
-  const unlockAllDemo = () => {
-    const allIds = AERS_LEVELS.map((l) => l.id);
-    const allStars: Record<number, number> = {};
-    allIds.forEach((id) => {
-      allStars[id] = 3;
-    });
-    setProgress({
-      completedLevels: allIds,
-      levelStars: allStars,
-      currentLevel: AERS_LEVELS.length,
-      passportUnlocked: true,
-      soundEnabled: progress.soundEnabled,
-      learnerName: progress.learnerName,
-    });
-    setShowDevMenu(false);
-    sound.playGrandFanfare();
-  };
-
-  const resetProgressDemo = () => {
-    setProgress(DEFAULT_STATE);
-    setShowDevMenu(false);
-    sound.playTap();
-  };
 
   const toggleSound = () => {
     setProgress((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }));
@@ -359,19 +329,6 @@ export function JourneyScreen() {
               )}
             </button>
 
-            {/* Dev Controls */}
-            <button
-              className="journey-hud__icon-btn"
-              onClick={() => setShowDevMenu(!showDevMenu)}
-              title="Demo Actions"
-              aria-label="Demo options"
-              aria-expanded={showDevMenu}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="3.2" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
-            </button>
           </div>
         </div>
 
@@ -391,29 +348,6 @@ export function JourneyScreen() {
           <div className="journey-hud__progress-fill" style={{ width: `${progressPercent}%` }} />
         </div>
       </header>
-
-      {/* ================= DEV / DEMO MENU MODAL ================= */}
-      {showDevMenu && (
-        <div className="journey-devmodal-backdrop" onClick={() => setShowDevMenu(false)}>
-          <div className="journey-devmodal" onClick={(e) => e.stopPropagation()}>
-            <h3 className="journey-devmodal__title">Demo / Progression Controls</h3>
-            <p className="journey-devmodal__desc">
-              Quickly test unlocking all 24 levels or reset progression to Level 1.
-            </p>
-            <div className="journey-devmodal__actions">
-              <button className="journey-btn journey-btn--primary" onClick={unlockAllDemo}>
-                ⚡ Unlock All 24 Levels & Passport
-              </button>
-              <button className="journey-btn journey-btn--secondary" onClick={resetProgressDemo}>
-                🔄 Reset to Level 1
-              </button>
-              <button className="journey-btn journey-btn--ghost" onClick={() => setShowDevMenu(false)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ================= MAIN SCROLLABLE MAP CONTAINER ================= */}
       <div className="journey-scroll" ref={scrollRef}>
@@ -508,7 +442,6 @@ export function JourneyScreen() {
                 </div>
                 <div className="journey-mod-banner__content">
                   <div className="journey-mod-banner__name">{m.name}</div>
-                  <div className="journey-mod-banner__motto">{m.motto}</div>
                 </div>
                 <div className="journey-mod-banner__progress-pill">
                   {isModuleFinished ? '✓ Done' : `${completedCount}/4`}
@@ -519,16 +452,16 @@ export function JourneyScreen() {
 
           {/* ================= 4. TWENTY 3D ISOMETRIC CYLINDER PODIUM NODES ================= */}
           {AERS_LEVELS.map((lvl) => {
-            const isCompleted = VERIFY_UNLOCK_ALL ? true : progress.completedLevels.includes(lvl.id);
-            const isCurrent = VERIFY_UNLOCK_ALL ? false : progress.currentLevel === lvl.id;
-            const status: 'completed' | 'current' | 'locked' = VERIFY_UNLOCK_ALL
-              ? 'completed'
-              : isCompleted
+            const isCompleted = progress.completedLevels.includes(lvl.id);
+            const isCurrent = !isCompleted && progress.currentLevel === lvl.id;
+            const status: 'completed' | 'current' | 'unlocked' | 'locked' = isCompleted
               ? 'completed'
               : isCurrent
               ? 'current'
+              : VERIFY_UNLOCK_ALL
+              ? 'unlocked'
               : 'locked';
-            const stars = VERIFY_UNLOCK_ALL ? 3 : progress.levelStars[lvl.id] || (isCompleted ? 3 : 0);
+            const stars = progress.levelStars[lvl.id] || (isCompleted ? 3 : 0);
 
             return (
               <PodiumNode
@@ -558,7 +491,6 @@ export function JourneyScreen() {
                 <span className="journey-start-pill__sub">Begin at Level 01</span>
               </div>
             </div>
-            <p className="journey-start-motto">AERS Skills Today • A Brighter Tomorrow</p>
           </div>
           </div>
         </div>
@@ -798,7 +730,7 @@ export function JourneyScreen() {
                 >
                   Open Full Week 16 Passport Page
                 </button>
-                {progress.completedLevels.length >= AERS_LEVELS.length && (
+                {BRAND.SHOW_SAMPLE_CONTENT && progress.completedLevels.length >= AERS_LEVELS.length && (
                   <button
                     className="journey-btn journey-btn--secondary"
                     onClick={() => {

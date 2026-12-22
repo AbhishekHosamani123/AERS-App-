@@ -1,344 +1,123 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  BackHandler,
-  Linking,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import * as Application from 'expo-application';
+import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
-// @ts-ignore react-native-webview ships RN-only types; runtime works fine
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
 /**
- * AERS — self-contained Android app.
- *
- * The production Vite build (../dist) is copied into
- * android/app/src/main/assets/www/ at build time (see DISTRIBUTION.md) and
- * loaded here directly from device assets. No dev server or internet
- * connection is required: all screens, lesson content and lesson videos ship
- * inside the APK. Lessons whose video was not added yet fall back to the
- * built-in transcript mode inside the web app itself.
- *
- * Optional: set EXPO_PUBLIC_WEB_URL to debug against a running dev server or
- * hosted deployment instead of the bundled assets.
+ * AERS Android app: shows the AERS web app and gives it a stable device ID,
+ * so the one-device rule still works after a reinstall.
  */
+/** In Expo Go, use the web app running on the same computer. Store builds always use the live site. */
+const devHost = __DEV__ ? Constants.expoConfig?.hostUri?.split(':')[0] : undefined;
+const APP_URL = (process.env.EXPO_PUBLIC_WEB_URL || (devHost ? `http://${devHost}:5273` : 'https://aers-app.vercel.app')).replace(/\/+$/, '');
+const APP_HOST = new URL(APP_URL).host;
+const TEXT = '#181818';
 
-const AERS_BLUE = '#0066F5';
+/** Only AERS pages open inside the app. Everything else goes to the phone's own apps. */
+function isAers(url: string) {
+  try {
+    const u = new URL(url);
+    return u.host === APP_HOST && (u.protocol === 'https:' || __DEV__);
+  } catch {
+    return false;
+  }
+}
 
-const BUNDLED_URL = 'file:///android_asset/www/index.html';
-
-/**
- * Production APKs ALWAYS load the bundled offline app. The env override is
- * honoured only in development (Metro/Expo Go), so a release build can never
- * point the WebView at a LAN dev server (e.g. http://10.x.x.x:5173), which
- * Android blocks for cleartext HTTP.
- */
-const webUrl = __DEV__ && process.env.EXPO_PUBLIC_WEB_URL?.trim()
-  ? process.env.EXPO_PUBLIC_WEB_URL.trim()
-  : BUNDLED_URL;
-const isBundled = webUrl === BUNDLED_URL;
-
-export default function App() {
-  const webViewRef = useRef<WebView>(null);
+function Shell() {
+  const web = useRef<WebView<object>>(null);
+  const insets = useSafeAreaInsets();
   const [canGoBack, setCanGoBack] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [loadTimedOut, setLoadTimedOut] = useState(false);
-  const [webError, setWebError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [typing, setTyping] = useState(false);
 
-  // Load timeout: if WebView hasn't finished in 30s (cold start with ~200MB
-  // bundled assets can be slow on low-end Android), show the help overlay.
   useEffect(() => {
-    if (!loading) {
-      setLoadTimedOut(false);
-      return;
-    }
-    const t = setTimeout(() => setLoadTimedOut(true), 30000);
-    return () => clearTimeout(t);
-  }, [loading]);
-
-  const handleNavStateChange = useCallback((nav: { canGoBack?: boolean }) => {
-    setCanGoBack(!!nav.canGoBack);
+    const subs = [Keyboard.addListener('keyboardDidShow', () => setTyping(true)), Keyboard.addListener('keyboardDidHide', () => setTyping(false))];
+    return () => subs.forEach((s) => s.remove());
   }, []);
 
-  // Android hardware back -> WebView history, then minimize
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (canGoBack && webViewRef.current) {
-        webViewRef.current.goBack();
-        return true;
-      }
-      return false;
+      if (!canGoBack) return false;
+      web.current?.goBack();
+      return true;
     });
     return () => sub.remove();
   }, [canGoBack]);
 
-  // External links (https outside the app) -> OS handler
-  const handleShouldStartLoad = useCallback(
-    (request: { url: string }) => {
-      const url = request.url;
-      if (isBundled) {
-        // Bundled mode: keep file:// navigation inside the WebView,
-        // hand tel:/mailto:/https to the OS.
-        if (url.startsWith('file://')) return true;
-        if (url.startsWith('tel:') || url.startsWith('mailto:') || url.startsWith('https://')) {
-          Linking.openURL(url).catch(() => {});
-          return false;
-        }
-        return true;
-      }
-      return url.startsWith(webUrl) || url.startsWith('about:') || url.startsWith('data:');
-    },
-    [webUrl]
-  );
-
-  const reload = useCallback(() => {
-    setWebError(null);
-    setLoadTimedOut(false);
-    setLoading(true);
-    webViewRef.current?.reload();
+  // Runs before the page, and only on AERS pages.
+  const device = useMemo(() => {
+    const id = Platform.OS === 'android' ? Application.getAndroidId() : null;
+    if (!id) return 'true;';
+    const c = Platform.constants as { Brand?: string; Model?: string };
+    const label = [c.Brand, c.Model].filter(Boolean).join(' ') || 'Android phone';
+    return `if (location.host === ${JSON.stringify(APP_HOST)}) window.__AERS_DEVICE__ = ${JSON.stringify({ id: `android-${id}`, label })}; true;`;
   }, []);
 
   return (
-    <View style={styles.root}>
-      <StatusBar style="light" />
-
-      {/* AERS brand header — wordmark only; back appears only when there is history */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.headerTitle}>AERS</Text>
-        </View>
-        {canGoBack ? (
-          <TouchableOpacity
-            onPress={() => webViewRef.current?.goBack()}
-            hitSlop={12}
-            style={styles.backBtn}
-            accessibilityLabel="Go back"
-          >
-            <Text style={styles.backBtnText}>‹ Back</Text>
+    <KeyboardAvoidingView behavior="padding" style={styles.root}>
+      <StatusBar style="dark" />
+      <View style={{ height: insets.top, backgroundColor: styles.root.backgroundColor }} />
+      {/* KeyboardAvoidingView sets its own bottom padding, so the space for the phone's gesture bar goes here. */}
+      <View style={[styles.inner, { paddingBottom: typing ? 0 : insets.bottom }]}>
+      {failed ? (
+        <View style={styles.center}>
+          <Text style={styles.title}>You are offline</Text>
+          <Text style={styles.body}>Connect to the internet, then try again.</Text>
+          <TouchableOpacity accessibilityRole="button" style={styles.button} onPress={() => { setFailed(false); setLoading(true); }}>
+            <Text style={styles.buttonText}>Try again</Text>
           </TouchableOpacity>
-        ) : null}
-      </View>
-
-      <View style={styles.webWrap}>
-        {/* @ts-ignore react-native-webview works at runtime, types incomplete */}
-        <WebView
-          ref={webViewRef}
-          source={{ uri: webUrl }}
-          style={styles.webview}
-          originWhitelist={['*']}
-          javaScriptEnabled
+        </View>
+      ) : (
+        <WebView<object>
+          ref={web}
+          source={{ uri: APP_URL }}
+          style={styles.web}
+          originWhitelist={['https://*', ...(__DEV__ ? ['http://*'] : []), 'mailto:*', 'tel:*']}
+          injectedJavaScriptBeforeContentLoaded={device}
           domStorageEnabled
-          allowFileAccess
-          allowFileAccessFromFileURLs
-          allowUniversalAccessFromFileURLs
-          mixedContentMode="always"
+          allowFileAccess={false}
+          mixedContentMode="never"
+          setSupportMultipleWindows={false}
           allowsInlineMediaPlayback
-          mediaPlaybackRequiresUserAction={false}
-          startInLoadingState={false}
-          onNavigationStateChange={handleNavStateChange}
-          onShouldStartLoadWithRequest={handleShouldStartLoad}
+          allowsFullscreenVideo
+          webviewDebuggingEnabled={__DEV__}
+          onNavigationStateChange={(n) => setCanGoBack(n.canGoBack)}
+          onShouldStartLoadWithRequest={(r) => {
+            if (isAers(r.url) || r.url === 'about:blank') return true;
+            if (/^(https|mailto|tel):/.test(r.url)) Linking.openURL(r.url).catch(() => {});
+            return false;
+          }}
           onLoadEnd={() => setLoading(false)}
-          onLoadProgress={({ nativeEvent }: any) => {
-            if (nativeEvent.progress >= 1) setLoading(false);
-          }}
-          onError={(e: any) => {
-            const msg = e.nativeEvent.description || 'Failed to load the app.';
-            setWebError(msg);
-            setLoading(false);
-          }}
-          renderError={(name: any, code: any, desc: any) => (
-            <CenterMessage
-              title="Something went wrong"
-              body={`${name} (${code}): ${desc}`}
-              url={webUrl}
-              onRetry={reload}
-            />
-          )}
+          onError={() => setFailed(true)}
+          onRenderProcessGone={() => web.current?.reload()}
         />
-
-        {/* Centered splash while the app boots */}
-        {loading && !webError ? (
-          <View pointerEvents="none" style={styles.loadingOverlay}>
-            <View style={styles.loadingCard}>
-              <ActivityIndicator size="large" color={AERS_BLUE} />
-              <Text style={styles.loadingTitle}>Loading AERS…</Text>
-            </View>
-          </View>
-        ) : null}
-
-        {/* Error help — bundled assets should never hit this; shown only on real failure */}
-        {(loadTimedOut || webError) && !loading ? (
-          <View style={styles.helpOverlay}>
-            <View style={styles.helpCard}>
-              <Text style={styles.helpTitle}>
-                {webError ? 'AERS could not start' : 'Still starting…'}
-              </Text>
-              <Text style={styles.helpBody}>
-                {webError
-                  ? webError
-                  : 'The app is taking longer than usual to open. You can try again.'}
-              </Text>
-              <TouchableOpacity style={styles.primaryBtn} onPress={reload}>
-                <Text style={styles.primaryBtnText}>Try Again</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        ) : null}
+      )}
       </View>
-    </View>
+      {loading && !failed ? (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
+          <ActivityIndicator size="large" color="#0066f5" accessibilityLabel="Opening AERS" />
+        </View>
+      ) : null}
+    </KeyboardAvoidingView>
   );
 }
 
-function CenterMessage({
-  title,
-  body,
-  url,
-  onRetry,
-}: {
-  title: string;
-  body: string;
-  url: string;
-  onRetry: () => void;
-}) {
-  return (
-    <View style={styles.centerMsgWrap}>
-      <Text style={styles.centerMsgTitle}>{title}</Text>
-      <Text style={styles.centerMsgBody}>{body}</Text>
-      {!url.startsWith('file://') ? (
-        <Text style={styles.centerMsgUrl}>{url}</Text>
-      ) : null}
-      <TouchableOpacity style={styles.primaryBtn} onPress={onRetry}>
-        <Text style={styles.primaryBtnText}>Try Again</Text>
-      </TouchableOpacity>
-    </View>
-  );
+export default function App() {
+  return <SafeAreaProvider><Shell /></SafeAreaProvider>;
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: AERS_BLUE,
-  },
-  header: {
-    backgroundColor: AERS_BLUE,
-    paddingTop: Platform.OS === 'android' ? 34 : 48,
-    paddingBottom: 10,
-    paddingHorizontal: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flex: 1,
-  },
-  headerTitle: {
-    color: '#fff',
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-  },
-  backBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-  },
-  backBtnText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 13,
-  },
-  webWrap: {
-    flex: 1,
-    backgroundColor: '#fff',
-    overflow: 'hidden',
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-  },
-  webview: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  loadingOverlay: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-  },
-  loadingCard: {
-    alignItems: 'center',
-    gap: 10,
-  },
-  loadingTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#1e293b',
-  },
-  helpOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(15,23,42,0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-  },
-  helpCard: {
-    width: '100%',
-    maxWidth: 420,
-    backgroundColor: '#fff',
-    borderRadius: 18,
-    padding: 18,
-    gap: 10,
-  },
-  helpTitle: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#0f172a',
-  },
-  helpBody: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: '#334155',
-  },
-  primaryBtn: {
-    backgroundColor: AERS_BLUE,
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  primaryBtnText: {
-    color: '#fff',
-    fontWeight: '800',
-    fontSize: 14,
-  },
-  centerMsgWrap: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-    gap: 10,
-  },
-  centerMsgTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#0f172a',
-  },
-  centerMsgBody: {
-    fontSize: 13,
-    color: '#475569',
-    textAlign: 'center',
-  },
-  centerMsgUrl: {
-    fontSize: 11,
-    color: '#64748b',
-    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-  },
+  root: { flex: 1, backgroundColor: '#ffffff' },
+  inner: { flex: 1 },
+  web: { flex: 1, backgroundColor: '#ffffff' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12, backgroundColor: '#ffffff' },
+  title: { fontSize: 22, fontWeight: '700', color: TEXT },
+  body: { fontSize: 16, color: '#51627a', textAlign: 'center' },
+  button: { minHeight: 50, justifyContent: 'center', paddingHorizontal: 28, borderRadius: 14, backgroundColor: '#0066f5' },
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });

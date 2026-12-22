@@ -1,3 +1,5 @@
+> **Out of date.** The app now has real accounts and loads from the live site. Follow [PUBLISH.md](../PUBLISH.md) instead.
+
 # 🚀 AERS Expo App — Expo Go Setup Guide
 
 Your Expo wrapper is ready! This wraps your existing React web app in a WebView so you can open it with **Expo Go** on your phone.

@@ -134,3 +134,7 @@
 .settings__logout:hover {
   background: var(--c-danger-soft);
 }
+
+.settings__delete { display: grid; gap: var(--sp-md); padding: var(--sp-lg); }
+.settings__delete p { font-size: 12.5px; line-height: 1.5; color: var(--c-text-secondary); }
+.settings__deletelink { display: block; width: 100%; padding: 10px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--c-text-tertiary); }

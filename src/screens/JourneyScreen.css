@@ -1462,3 +1462,30 @@
   outline-offset: 2px;
   border-radius: 10px;
 }
+
+/* Phone fit. The map is drawn 430px wide and scaled down, so it must stay centred before scaling;
+   left-aligned, it slid to the right and lost its edge. */
+.journey-canvas { position: absolute; top: 0; left: 50%; margin: 0 0 0 -215px; }
+.journey-mod-banner__motto { font-size: 11.5px; }
+.journey-mod-banner__name { font-size: 15px; }
+.journey-mod-banner__progress-pill { font-size: 12px; }
+.journey-hud__brand { min-width: 0; }
+.journey-hud__stats { flex-shrink: 0; }
+.journey-hud__pill { white-space: nowrap; }
+.journey-hud__pill-max { font-size: 11px; }
+.journey-hud__progress-meta { font-size: 11px; }
+@media (max-width: 400px) {
+  .journey-hud__brand .app-header__subtitle { display: none; }
+  .journey-hud__stats { gap: 5px; }
+  .journey-hud__pill { padding: 6px 8px; }
+}
+@media (max-width: 345px) {
+  .journey-hud { padding-inline: 12px; }
+  .journey-hud__lvl-icon { display: none; }
+}
+
+/* The page needs a fixed height: only the map scrolls, and the progress bar stays on top */
+.journey-page { height: calc(100dvh - var(--h-bottomnav)); min-height: 0; }
+.journey-hud { flex-shrink: 0; }
+.journey-scroll { min-height: 0; }
+@media (min-width: 721px) { .journey-page { height: min(824px, calc(100dvh - 120px)); } }

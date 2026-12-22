@@ -1,3 +1,5 @@
+> **Out of date.** The app now has real accounts and loads from the live site. Follow [PUBLISH.md](../PUBLISH.md) instead.
+
 # BusGo — Complete App Documentation
 
 *Every feature, every screen, every workflow, and how the code is organized.*

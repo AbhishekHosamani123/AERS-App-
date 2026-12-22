@@ -5,6 +5,7 @@
    ============================================================ */
 
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../components/icons/Icon';
 import { AppHeader } from '../components/ui/AppHeader';
@@ -39,9 +40,9 @@ export interface AssessmentItem {
 }
 
 const SERVICE_TABS: { id: AssessmentTab; label: string; icon: 'check-circle' | 'clock' | 'star-filled'; count: number }[] = [
-  { id: 'submitted', label: 'Submitted', icon: 'check-circle', count: 4 },
+  { id: 'submitted', label: 'All', icon: 'check-circle', count: 4 },
   { id: 'pending', label: 'Pending', icon: 'clock', count: 2 },
-  { id: 'got_review', label: 'Got Review', icon: 'star-filled', count: 2 },
+  { id: 'got_review', label: 'Reviewed', icon: 'star-filled', count: 2 },
 ];
 
 const INITIAL_ASSESSMENTS: AssessmentItem[] = [
@@ -126,13 +127,11 @@ const INITIAL_ASSESSMENTS: AssessmentItem[] = [
   },
 ];
 
-const LEVEL_FILTERS = ['All Levels', 'Level 01', 'Level 02', 'Level 03', 'Level 04'] as const;
 
 export function OffersScreen() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<AssessmentTab>('submitted');
-  const [levelFilter, setLevelFilter] = useState<(typeof LEVEL_FILTERS)[number]>('All Levels');
-  const [assessments, setAssessments] = useState<AssessmentItem[]>(INITIAL_ASSESSMENTS);
+  const [assessments] = useState<AssessmentItem[]>(INITIAL_ASSESSMENTS);
   const [selectedItem, setSelectedItem] = useState<AssessmentItem | null>(null);
 
   // Filter items according to active service tab & level filter
@@ -146,47 +145,8 @@ export function OffersScreen() {
       if (item.status !== 'got_review') return false;
     }
 
-    // Level filter
-    if (levelFilter !== 'All Levels') {
-      if (item.levelStr !== levelFilter) return false;
-    }
-
     return true;
   });
-
-  // Dynamic status strips under tabs
-  const getSubStrips = () => {
-    switch (activeTab) {
-      case 'submitted':
-        return ['4 Submissions Recorded', 'Verified PDF Snapshots', 'Honor Code Declared'];
-      case 'pending':
-        return ['2 In Review Queue', 'Faculty Turnaround < 24h', 'Rubric Evaluation'];
-      case 'got_review':
-        return ['2 Faculty Evaluations', '100% Pass Rate (8+/10)', '6 Gold Stars Earned'];
-    }
-  };
-
-  // Simulate Teacher Review / Approval
-  const handleSimulateApprove = (item: AssessmentItem) => {
-    const updated = assessments.map((a) => {
-      if (a.id === item.id) {
-        return {
-          ...a,
-          status: 'got_review' as const,
-          reviewedAt: 'Just Now',
-          reviewerName: 'Prof. Meera Kulkarni',
-          reviewerRole: 'Lead Career Mentor',
-          score: '8.5/10 · APPROVED',
-          stars: 3,
-          teacherFeedback: '“Verified and approved! Excellent demonstration of evidence-backed competency with concrete measurable outcomes.”',
-          endorsement: 'Verified Placement Competency',
-        };
-      }
-      return a;
-    });
-    setAssessments(updated);
-    showToast(`Reviewed & Approved ${item.levelStr} (${item.studentName}) with 8.5/10!`, 'success');
-  };
 
   return (
     <div className="offers">
@@ -220,56 +180,12 @@ export function OffersScreen() {
         })}
       </div>
 
-      {/* Dynamic Filter / Metric Strip under service tabs */}
-      <div className="offers__coupons" role="list" aria-label="Assessment Highlights">
-        {getSubStrips().map((strip, idx) => (
-          <span key={idx} className="offers__coupon" role="listitem">
-            {strip}
-          </span>
-        ))}
-      </div>
-
       <div className="offers__scroll">
-        {/* Section Heading with Dynamic Title */}
-        <div className="offers__head">
-          <div>
-            <h1 className="offers__title">
-              {activeTab === 'submitted' && 'Student Submissions'}
-              {activeTab === 'pending' && 'Pending Mentor Reviews'}
-              {activeTab === 'got_review' && 'Teacher Reviews & Evaluations'}
-            </h1>
-            <p className="offers__sub">
-              {activeTab === 'submitted' && 'All completed assessments & verified evidence uploaded by students'}
-              {activeTab === 'pending' && 'Submissions awaiting faculty rubric scoring and evaluation'}
-              {activeTab === 'got_review' && 'Evaluations, rubric feedback, and competency endorsements from mentors'}
-            </p>
-          </div>
-          <button className="offers__viewall" onClick={() => navigate('/journey')}>
-            Journey Map ➔
-          </button>
-        </div>
-
-        {/* Level Filter Chips */}
-        <div className="offers__chips" role="tablist" aria-label="Level Filter">
-          {LEVEL_FILTERS.map((f) => (
-            <button
-              key={f}
-              role="tab"
-              aria-selected={levelFilter === f}
-              className={`offers__chip ${levelFilter === f ? 'is-active' : ''}`}
-              onClick={() => setLevelFilter(f)}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-
         {/* Blue-Themed Coupon Ticket Cards */}
         {filteredItems.length === 0 ? (
           <div className="offers__empty-card">
             <span style={{ fontSize: 32, display: 'block', marginBottom: 8 }}>📁</span>
-            <strong>No assessments found</strong>
-            <p>There are no items matching the selected level filter in this tab.</p>
+            <strong>Nothing here yet</strong>
           </div>
         ) : (
           filteredItems.map((item) => (
@@ -282,7 +198,7 @@ export function OffersScreen() {
                 {/* Header Tag Pill */}
                 <div className="coupon__tag-row">
                   <span className="coupon__tag">
-                    {item.levelStr} · {item.artifactName}
+                    {item.levelStr}
                   </span>
                   {item.status === 'got_review' ? (
                     <span className="coupon__score-tag">
@@ -302,50 +218,10 @@ export function OffersScreen() {
                 {/* Level Title & Student Name */}
                 <h3>
                   {item.levelTitle}
-                  <small>
-                    Student: {item.studentName} ({item.studentRoll})
-                  </small>
                 </h3>
 
-                {/* Summary / Submission Description */}
-                <p>{item.summary}</p>
 
-                {/* Teacher Review Box (displayed prominently when in got_review or item is reviewed) */}
-                {item.status === 'got_review' && item.teacherFeedback && (
-                  <div className="coupon__review-box">
-                    <div className="coupon__review-head">
-                      <span>
-                        💬 Review by {item.reviewerName} ({item.reviewerRole})
-                      </span>
-                      <span className="coupon__stars-row">
-                        {'★'.repeat(item.stars || 3)}
-                      </span>
-                    </div>
-                    <p className="coupon__review-quote">{item.teacherFeedback}</p>
-                    {item.endorsement && (
-                      <div className="coupon__endorsement-badge">
-                        <span>🎖️</span> {item.endorsement}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Pending Status Callout */}
-                {item.status === 'pending' && (
-                  <div className="coupon__pending-callout">
-                    <span>
-                      Assigned Mentor: <strong>{item.assignedReviewer}</strong>
-                    </span>
-                    <span>Turnaround: <strong>{item.expectedTurnaround}</strong></span>
-                  </div>
-                )}
-
-                {/* Metadata Fine Print */}
-                <div className="coupon__fine">
-                  <span>📅 Submitted: {item.submittedAt}</span>
-                  <span>📎 File: {item.fileName} ({item.fileSize})</span>
-                  {item.reviewedAt && <span>✅ Evaluated: {item.reviewedAt}</span>}
-                </div>
+                {item.status === 'got_review' && <span className="coupon__stars-row" aria-label={`${item.stars || 3} stars`}>{'★'.repeat(item.stars || 3)}</span>}
               </div>
 
               {/* Action Buttons */}
@@ -356,20 +232,10 @@ export function OffersScreen() {
                   title="View complete submission and evaluation details"
                 >
                   <Icon name="eye" size={14} />
-                  <span>View Details</span>
+                  <span>Details</span>
                 </button>
 
-                {item.status === 'pending' ? (
-                  <button
-                    className="coupon__go coupon__go--approve"
-                    onClick={() => handleSimulateApprove(item)}
-                    title="Simulate Faculty Evaluation & Scoring"
-                  >
-                    <Icon name="check" size={14} />
-                    <span>Evaluate & Score</span>
-                  </button>
-                ) : (
-                  <button
+                <button
                     className="coupon__go"
                     onClick={() => navigate(`/journey/level/${item.levelId}`)}
                     title="Open lesson and review criteria"
@@ -377,7 +243,6 @@ export function OffersScreen() {
                     <span>Open Lesson</span>
                     <Icon name="arrow-right" size={13} />
                   </button>
-                )}
               </div>
             </article>
           ))
@@ -387,55 +252,27 @@ export function OffersScreen() {
         <section className="offers__wallet offers__wallet--blue" aria-label="Placement Competency">
           <div className="offers__wallet-body">
             <h2 className="offers__wallet-title">
-              <Icon name="shield" size={16} /> Placement Competency Tracker
+              <Icon name="shield" size={16} /> Verified work
             </h2>
-            <strong className="offers__wallet-amt">2 of 4 Verified Artifacts</strong>
-            <p className="offers__wallet-expiry">AERS Academic Board Verification in progress</p>
-            <p className="offers__wallet-note">
-              Complete all 4 Module 1 milestones to receive your certified Career Clarity credential for campus placements.
-            </p>
-          </div>
-          <div className="offers__getaway">
-            <p className="offers__getaway-head">
-              Quick Jump to Lessons
-              <span>Module 1 Career Clarity</span>
-            </p>
-            <div className="offers__getaway-chips">
-              {[1, 2, 3, 4].map((id) => (
-                <button
-                  key={id}
-                  className="offers__getaway-chip"
-                  onClick={() => navigate(`/journey/level/${id}`)}
-                >
-                  <Icon name="ticket" size={13} />
-                  Level 0{id}
-                </button>
-              ))}
-            </div>
+            <strong className="offers__wallet-amt">2 of 4</strong>
+            <div className="offers__dots" aria-hidden="true">{[1, 2, 3, 4].map((n) => <i key={n} className={n <= 2 ? 'is-on' : ''} />)}</div>
           </div>
         </section>
 
         {/* Faculty Mentorship Card (Blue Theme) */}
         <section className="offers__rate offers__rate--blue" aria-label="Faculty Support">
-          <h2 className="offers__rate-title">Faculty Office Hours & Mentorship</h2>
-          <div className="offers__rate-body">
-            <div>
-              <strong>Need 1-on-1 Feedback on Your Action Plan?</strong>
-              <p>Book a 15-minute review session with your assigned AERS Placement Mentor.</p>
-            </div>
-            <Icon name="star-filled" size={32} className="offers__rate-star" />
-          </div>
+          <h2 className="offers__rate-title">Talk to a mentor</h2>
           <button
             className="offers__rate-btn offers__rate-btn--blue"
             onClick={() => showToast('Mentorship session request logged! Mentor will reach out via email.', 'success')}
           >
-            Request Mentor Review Session ➔
+            Book 15 minutes
           </button>
         </section>
       </div>
 
       {/* Details Modal */}
-      {selectedItem && (
+      {selectedItem && createPortal(
         <div className="offers-modal-backdrop" onClick={() => setSelectedItem(null)}>
           <div className="offers-modal" onClick={(e) => e.stopPropagation()}>
             <header className="offers-modal__head">
@@ -449,36 +286,27 @@ export function OffersScreen() {
             <div className="offers-modal__body">
               <div className="offers-modal__meta-grid">
                 <div>
-                  <span className="offers-modal__lbl">Learner</span>
-                  <strong>{selectedItem.studentName} ({selectedItem.studentRoll})</strong>
-                </div>
-                <div>
                   <span className="offers-modal__lbl">Status</span>
-                  <strong>{selectedItem.status.toUpperCase()}</strong>
+                  <strong>{{ submitted: 'Submitted', pending: 'Pending review', got_review: 'Reviewed' }[selectedItem.status]}</strong>
                 </div>
                 <div>
-                  <span className="offers-modal__lbl">Submission Time</span>
+                  <span className="offers-modal__lbl">Sent</span>
                   <span>{selectedItem.submittedAt}</span>
                 </div>
                 <div>
-                  <span className="offers-modal__lbl">Evidence Document</span>
-                  <span>{selectedItem.fileName} ({selectedItem.fileSize})</span>
+                  <span className="offers-modal__lbl">File</span>
+                  <span>{selectedItem.fileName}</span>
                 </div>
               </div>
 
               <div className="offers-modal__section">
-                <h4 className="offers-modal__sec-title">Submission Summary</h4>
+                <h4 className="offers-modal__sec-title">What you sent</h4>
                 <p>{selectedItem.summary}</p>
-                <div className="offers-modal__tags">
-                  {selectedItem.tags.map((t, idx) => (
-                    <span key={idx} className="offers-modal__tag">#{t}</span>
-                  ))}
-                </div>
               </div>
 
               {selectedItem.status === 'got_review' && (
                 <div className="offers-modal__section offers-modal__review-sec">
-                  <h4 className="offers-modal__sec-title">Teacher Evaluation & Rubric Score</h4>
+                  <h4 className="offers-modal__sec-title">Mentor review</h4>
                   <div className="offers-modal__score-card">
                     <span className="offers-modal__score-val">{selectedItem.score}</span>
                     <span>Reviewed by {selectedItem.reviewerName}</span>
@@ -503,14 +331,12 @@ export function OffersScreen() {
                   navigate(`/journey/level/${selectedItem.levelId}`);
                 }}
               >
-                Open Lesson {selectedItem.levelStr} ➔
-              </button>
-              <button className="coupon__copy" onClick={() => setSelectedItem(null)}>
-                Close
+                Open lesson ➔
               </button>
             </footer>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

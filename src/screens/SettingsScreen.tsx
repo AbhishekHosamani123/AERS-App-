@@ -2,12 +2,17 @@
    Settings — toggles, language, currency
    ============================================================ */
 
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/ui/AppBar';
+import { Button } from '../components/ui/Button';
+import { TextField } from '../components/ui/TextField';
 import { Icon } from '../components/icons/Icon';
 import { BRAND } from '../branding/brand';
 import { useSettings, updateSetting } from '../state/settingsStore';
-import { setSession } from '../state/authStore';
+import { deleteAccount, errorText } from '../lib/backend';
+import { clearSaved, saveNow } from '../lib/cloud';
+import { afterDeletion, signOut } from '../lib/session';
 import { showToast } from '../state/toastStore';
 import './SettingsScreen.css';
 
@@ -17,13 +22,28 @@ const CURRENCIES = ['INR ₹', 'USD $', 'EUR €'];
 export function SettingsScreen() {
   const navigate = useNavigate();
   const settings = useSettings();
+  const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [word, setWord] = useState('');
+
+  /** Waits for the server, then the login screen opens with nothing left on this device. */
+  async function leave(work: () => Promise<void>) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await work();
+    } catch (e) {
+      showToast(errorText(e), 'error');
+      setBusy(false);
+    }
+  }
 
   return (
     <div className="settings">
       <AppBar tone="surface" onBack={() => navigate('/account')} title="Settings" />
 
       <div className="settings__scroll">
-        <section className="settings__group">
+        {BRAND.SHOW_SAMPLE_CONTENT && (<section className="settings__group">
           <h4>Notifications</h4>
           <ToggleRow
             icon="bell"
@@ -46,7 +66,7 @@ export function SettingsScreen() {
             checked={settings.tripAlerts}
             onChange={(v) => updateSetting('tripAlerts', v)}
           />
-        </section>
+        </section>)}
 
         <section className="settings__group">
           <h4>Preferences</h4>
@@ -57,6 +77,7 @@ export function SettingsScreen() {
             value={settings.language}
             onSelect={(v) => updateSetting('language', v)}
           />
+          {BRAND.SHOW_SAMPLE_CONTENT && (
           <SelectRow
             icon="wallet"
             label="Currency"
@@ -64,6 +85,7 @@ export function SettingsScreen() {
             value={settings.currency === 'INR' ? 'INR ₹' : settings.currency === 'USD' ? 'USD $' : 'EUR €'}
             onSelect={(v) => updateSetting('currency', v.split(' ')[0])}
           />
+          )}
         </section>
 
         <section className="settings__group">
@@ -83,25 +105,36 @@ export function SettingsScreen() {
         <button
           className="settings__logout settings__row--danger"
           onClick={() => {
-            if (!window.confirm('Clear all locally stored app data (progress, drafts, preferences)?')) return;
-            localStorage.clear();
-            showToast('Local data cleared', 'success');
-            setTimeout(() => window.location.reload(), 600);
+            if (!window.confirm('Clear all your saved data (progress, drafts, preferences)? This cannot be undone.')) return;
+            void clearSaved().then(
+              () => window.location.replace('/home'),
+              (e) => showToast(errorText(e), 'error'),
+            );
           }}
         >
-          <Icon name="trash" size={17} /> Clear local data
+          <Icon name="trash" size={17} /> Clear saved data
         </button>
 
         <button
           className="settings__logout"
-          onClick={() => {
-            setSession(null);
-            showToast('Logged out', 'info');
-            navigate('/account', { replace: true });
-          }}
+          disabled={busy}
+          onClick={() => leave(async () => { await saveNow(); await signOut(); })}
         >
           <Icon name="logout" size={17} /> Log out
         </button>
+
+        {deleting ? (
+          <section className="settings__group settings__delete">
+            <h4>Delete my account</h4>
+            <p>Your profile, journey, quiz results and all saved work will be deleted. This cannot be undone.</p>
+            <TextField label="Type DELETE to confirm" autoCapitalize="characters" value={word} onChange={(e) => setWord(e.target.value)} />
+            <Button block variant="danger" loading={busy} disabled={word.trim().toUpperCase() !== 'DELETE'} onClick={() => leave(async () => { await deleteAccount(); await afterDeletion(); })}>Delete my account</Button>
+            <Button block variant="ghost" disabled={busy} onClick={() => { setDeleting(false); setWord(''); }}>Keep my account</Button>
+          </section>
+        ) : (
+          <button className="settings__deletelink" onClick={() => setDeleting(true)}>Delete my account</button>
+        )}
+        <Link className="settings__deletelink" to="/privacy">Privacy Policy</Link>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { BRAND } from '../branding/brand';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from '../components/icons/Icon';
@@ -12,7 +13,7 @@ import type { AppNotification } from '../types';
 import './HomeScreen.css';
 
 /** AERS Quick navigation shortcuts */
-const SHORTCUT_TABS = [
+const ALL_SHORTCUT_TABS = [
   {
     id: 'leaderboard',
     label: 'Leaderboard',
@@ -52,6 +53,8 @@ const SHORTCUT_TABS = [
   },
 ] as const;
 
+const SHORTCUT_TABS = ALL_SHORTCUT_TABS.filter((t) => BRAND.SHOW_SAMPLE_CONTENT || (t.id !== 'leaderboard' && t.id !== 'schedule'));
+
 const KIND_ICON: Record<AppNotification['kind'], IconName> = {
   mentor: 'user',
   journey: 'star',
@@ -64,7 +67,9 @@ const KIND_ICON: Record<AppNotification['kind'], IconName> = {
 export function HomeScreen() {
   const navigate = useNavigate();
   const auth = useAuth();
-  const userName = auth?.name || 'Krishna';
+  const userName = (auth?.name || 'Student').trim().split(/\s+/)[0];
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const { items: notifications } = useNotifications();
   const unreadNotifs = useUnreadNotificationsCount();
   const [pressedTab, setPressedTab] = useState<string | null>(null);
@@ -102,7 +107,7 @@ export function HomeScreen() {
         {/* 2. User Greeting */}
         <div className="home__greeting">
           <h1 className="home__greeting-title">
-            Good morning, {userName} <span className="home__greeting-wave">👋</span>
+            {greeting}, {userName} <span className="home__greeting-wave">👋</span>
           </h1>
           <p className="home__greeting-sub">What will you learn today?</p>
         </div>
@@ -153,9 +158,11 @@ export function HomeScreen() {
         </div>
 
         {/* 4. Student Leaderboard Podium */}
+        {BRAND.SHOW_SAMPLE_CONTENT && (
         <div className="home__section-widget">
           <LeaderboardPodium />
         </div>
+        )}
 
         {/* 5. Module 2 Learning Stage Card */}
         <div className="home__section-hero">
@@ -164,11 +171,11 @@ export function HomeScreen() {
 
 
         {/* 8. TERTIARY: Notifications */}
+        {notifications.length > 0 && (
         <section className="home__section home__section--notifs" aria-label="Notifications">
           <div className="home__section-head">
             <div className="home__section-head-left">
               <h2 className="home__section-title">Notifications</h2>
-              <p className="home__section-sub">Live classes, learning milestones & placement updates</p>
             </div>
             <button className="home__link" onClick={() => navigate('/notifications')}>
               View all
@@ -181,7 +188,7 @@ export function HomeScreen() {
                 <span>No notifications right now</span>
               </div>
             ) : (
-              notifications.slice(0, 3).map((n) => (
+              notifications.slice(0, 2).map((n) => (
                 <button
                   key={n.id}
                   className={`home__notif-card ${!n.read ? 'is-unread' : ''}`}
@@ -207,9 +214,8 @@ export function HomeScreen() {
                   <div className="home__notif-card-content">
                     <div className="home__notif-card-header">
                       <strong className="home__notif-card-title">{n.title}</strong>
-                      <span className="home__notif-card-time">{n.time}</span>
                     </div>
-                    <p className="home__notif-card-body">{n.body}</p>
+                    <span className="home__notif-card-time">{n.time}</span>
                   </div>
                   {!n.read && <span className="home__notif-card-dot" aria-label="Unread" />}
                 </button>
@@ -217,6 +223,7 @@ export function HomeScreen() {
             )}
           </div>
         </section>
+        )}
       </div>
     </div>
   );

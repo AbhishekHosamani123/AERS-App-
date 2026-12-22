@@ -6,7 +6,7 @@
    built-in transcript mode covers them when offline).
    ============================================================ */
 
-const VERSION = 'aers-offline-shell-v2';
+const VERSION = 'aers-offline-shell-v3';
 
 /* The complete set of static app imagery in /public. Precaching it on install
    guarantees the installed app looks right offline even on its very first

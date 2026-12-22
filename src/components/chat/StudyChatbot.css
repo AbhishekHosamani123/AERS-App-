@@ -218,3 +218,52 @@
   cursor: not-allowed;
   transform: none;
 }
+
+/* Chat header */
+.study-bot__head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-bottom: 1px solid #edf2f7; flex-shrink: 0; }
+.study-bot__avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--c-primary); color: #fff; flex: none; }
+.study-bot__who { flex: 1; min-width: 0; }
+.study-bot__who h1 { font-size: 15px; font-weight: 800; line-height: 1.25; }
+.study-bot__who p { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--c-text-secondary); }
+.study-bot__who i { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
+.study-bot__who i.is-on { background: #16a34a; }
+.study-bot__headbtn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--c-text-secondary); flex: none; }
+.study-bot__headbtn:active { background: #f1f5f9; }
+
+/* A chat has two sides: assistant on the left, student on the right */
+.study-bot__ai-reply { width: auto; max-width: 90%; padding: 10px 14px 6px; background: #f1f6fe; border-radius: 18px 18px 18px 4px; overflow-wrap: anywhere; }
+.study-bot__ai-content { min-width: 0; }
+.study-bot__user-bubble { background: var(--c-primary); overflow-wrap: anywhere; }
+.study-bot__send { background: var(--c-primary); }
+.study-bot__input { min-width: 0; }
+.study-bot__suggest { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.study-bot__suggest button { min-height: 40px; padding: 8px 14px; text-align: left; font-size: 13px; font-weight: 600; color: var(--c-primary); background: #fff; border: 1.5px solid #bfdbfe; border-radius: 999px; }
+.study-bot__suggest button:active { background: #eff6ff; }
+
+/* Key setup */
+.groq-setup { flex: 1; overflow-y: auto; padding: 18px 16px 24px; }
+.groq-setup h2 { font-size: 20px; font-weight: 800; }
+.groq-setup > p { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--c-text-secondary); }
+.groq-setup ol { counter-reset: s; margin: 16px 0; padding: 4px 14px; list-style: none; border: 1px solid var(--c-border); border-radius: 16px; }
+.groq-setup li { counter-increment: s; display: flex; gap: 12px; padding: 12px 0; }
+.groq-setup li + li { border-top: 1px solid var(--c-border); }
+.groq-setup li::before { content: counter(s); flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #eff6ff; color: var(--c-primary); font-size: 13px; font-weight: 800; }
+.groq-setup li strong, .groq-setup li span { display: block; }
+.groq-setup li strong { font-size: 14px; line-height: 1.4; }
+.groq-setup li span { font-size: 12.5px; line-height: 1.45; color: var(--c-text-secondary); }
+.groq-setup__open { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 8px; padding: 0 16px; border-radius: 999px; background: #eff6ff; color: var(--c-primary); font-size: 13px; font-weight: 700; }
+.groq-setup label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.groq-setup input { width: 100%; height: 48px; margin-bottom: 12px; padding: 0 14px; font-size: 16px; border: 1.5px solid var(--c-border); border-radius: var(--r-md); background: #fff; }
+.groq-setup input:focus { outline: none; border-color: var(--c-primary); }
+.groq-setup__error { display: flex; gap: 6px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.45; color: var(--c-danger); }
+.groq-setup__error svg { flex: none; margin-top: 1px; }
+.groq-setup .groq-setup__safe { display: flex; gap: 6px; margin-top: 14px; font-size: 12px; }
+.groq-setup__safe svg { flex: none; margin-top: 2px; }
+
+/* The app removes list markers everywhere; answers need them */
+.study-bot__ai-content ol { list-style: decimal outside; padding-left: 20px; }
+.study-bot__ai-content ul { list-style: disc outside; padding-left: 20px; }
+
+.groq-setup li { align-items: center; padding: 10px 0; min-height: 52px; }
+.groq-setup li strong { flex: 1; }
+.groq-setup__open { margin-top: 0; min-height: 36px; background: var(--c-primary); color: #fff; }

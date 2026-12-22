@@ -3,7 +3,6 @@ import './CustomVideoPlayer.css';
 
 interface CustomVideoPlayerProps {
   src: string;
-  title?: string;
   language?: 'en' | 'kn';
   onLanguageChange?: (lang: 'en' | 'kn') => void;
   expectedDuration?: number;
@@ -31,7 +30,6 @@ function formatYouTubeTime(seconds: number): string {
 
 export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
   src,
-  title = 'Masterclass Video',
   language = 'en',
   onLanguageChange,
   expectedDuration = 233,
@@ -589,7 +587,6 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
       <div className={`yt-top-bar ${showControls || !isPlaying ? 'is-visible' : ''}`}>
         <div className="yt-top-title-group">
           <span className="yt-brand-badge">AERS ACADEMY</span>
-          <span className="yt-top-title">{title}</span>
         </div>
         <div className="yt-top-badges">
           <span className="yt-lang-chip">{language === 'kn' ? 'ಕನ್ನಡ (KN)' : 'ENGLISH (EN)'}</span>

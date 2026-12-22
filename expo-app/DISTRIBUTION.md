@@ -1,3 +1,5 @@
+> **Out of date.** The app now has real accounts and loads from the live site. Follow [PUBLISH.md](../PUBLISH.md) instead.
+
 # AERS — Android APK Distribution Runbook (Google Limited Distribution)
 
 Goal: install AERS on your client's Android phone without paying for Google Play Console,

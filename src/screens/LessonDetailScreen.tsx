@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef, type ChangeEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BRAND } from '../branding/brand';
+import { newJourney, starsForQuiz, startingWorksheet } from '../lib/progress';
 import { Icon, type IconName } from '../components/icons/Icon';
 import { sound } from '../utils/sound';
 import { MODULE_1_LESSONS, type LessonData } from '../data/module1Lessons';
@@ -11,7 +12,7 @@ import { MODULE_5_LESSONS } from '../data/module5Lessons';
 import { MODULE_6_LESSONS } from '../data/module6Lessons';
 
 import { CustomVideoPlayer } from '../components/video/CustomVideoPlayer';
-import { formatDuration, videoDuration, videoUrl } from '../data/videoMeta';
+import { videoDuration, videoUrl } from '../data/videoMeta';
 
 const ALL_LESSONS: Record<number, LessonData> = {
   ...MODULE_1_LESSONS,
@@ -23,14 +24,6 @@ const ALL_LESSONS: Record<number, LessonData> = {
 };
 import './LessonDetailScreen.css';
 
-const MODULE_NAMES: Record<number, string> = {
-  1: 'Career Clarity',
-  2: 'Résumé Readiness',
-  3: 'Communication Readiness',
-  4: 'Aptitude Readiness',
-  5: 'Workplace Readiness',
-  6: 'Interview Readiness',
-};
 
 export type LessonStage =
   | 'overview'
@@ -52,6 +45,15 @@ export interface UploadedFileInfo {
 }
 
 const JOURNEY_STORAGE_KEY = 'aers_journey_progress_v4';
+
+/** Draws "A → B → C" as linked chips, so the idea is seen instead of read. */
+function Flow({ text }: { text: string }) {
+  return (
+    <div className="lvl1-flow">
+      {text.split('→').map((t, i) => <span key={i}>{t.trim()}</span>)}
+    </div>
+  );
+}
 
 export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number }) {
   const navigate = useNavigate();
@@ -81,13 +83,13 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
       const raw = localStorage.getItem(JOURNEY_STORAGE_KEY);
       if (raw) return JSON.parse(raw);
     } catch {}
-    return { completedLevels: [1], levelStars: { 1: 3 }, currentLevel: 2 };
+    return newJourney();
   });
   const isLevelLocked = useMemo(() => {
     // Content-review mode (BRAND.UNLOCK_ALL_CONTENT) opens every chapter.
     if (BRAND.UNLOCK_ALL_CONTENT) return false;
-    const completed: number[] = journeyProgress?.completedLevels || [1];
-    const current: number = journeyProgress?.currentLevel || 2;
+    const completed: number[] = journeyProgress?.completedLevels || [];
+    const current: number = journeyProgress?.currentLevel || 1;
     return !(completed.includes(levelId) || current >= levelId);
   }, [journeyProgress, levelId]);
 
@@ -163,7 +165,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
   // Lesson 1: Self-Awareness Prompts
   const [l1Answers, setL1Answers] = useState<Record<number, string>>(() => {
     return (
-      savedState?.l1Answers || {
+      savedState?.l1Answers || startingWorksheet({
         1: 'Resilient, Curious, Analytical. Because I focus on evidence and like understanding root causes.',
         2: 'Building full-stack projects, solving coding bugs, coordinating student group activities.',
         3: 'Public extempore speaking without prior preparation; sometimes overthinking edge cases.',
@@ -174,14 +176,14 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
         8: 'I will improve structured verbal communication to deliver concise 60-second status updates.',
         9: 'Practice 3 mock elevator pitches with my project partner and record self-evaluations.',
         10: 'Software quality engineering and data analytics. I want to build verified proof of competency.',
-      }
+      })
     );
   });
 
   // Lesson 2: Strength-to-Career Map
   const [l2Strengths, setL2Strengths] = useState(() => {
     return (
-      savedState?.l2Strengths || [
+      savedState?.l2Strengths || startingWorksheet([
         {
           strength: 'Systematic Problem Solving',
           experience: 'College Technical Symposium Registration Portal',
@@ -200,30 +202,30 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
           myAction: 'Divided backend/frontend duties and managed Git pull request merges.',
           result: 'Completed functional MVP within 24 hours.',
         },
-      ]
+      ])
     );
   });
 
   const [l2SelectedSkills, setL2SelectedSkills] = useState<string[]>(() => {
-    return savedState?.l2SelectedSkills || ['Planning', 'Problem-solving', 'Communication', 'Technical ability'];
+    return savedState?.l2SelectedSkills || startingWorksheet(['Planning', 'Problem-solving', 'Communication', 'Technical ability']);
   });
 
   const [l2ActivitiesRating, setL2ActivitiesRating] = useState<Record<string, number>>(() => {
     return (
-      savedState?.l2ActivitiesRating || {
+      savedState?.l2ActivitiesRating || startingWorksheet({
         'Analysing Information': 5,
         'Technical Problem Solving': 5,
         'Organising Tasks': 4,
         'Communicating Ideas': 4,
         'Helping Customers/Users': 3,
         'Independent Work': 4,
-      }
+      })
     );
   });
 
   const [l2Directions, setL2Directions] = useState(() => {
     return (
-      savedState?.l2Directions || {
+      savedState?.l2Directions || startingWorksheet({
         dir1: 'Software Quality Assurance / Testing Associate',
         why1: 'Strong alignment with analytical thinking, debugging discipline, and structured reporting.',
         investigate1: 'Automated testing frameworks (Selenium/Playwright) and API testing tools (Postman).',
@@ -232,14 +234,14 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
         investigate2: 'Linux shell scripting and basic AWS cloud practitioner concepts.',
         nextAction: 'Interview two alumni working as QA engineers and document 5 daily tools they use.',
         targetDate: 'Within 7 Days',
-      }
+      })
     );
   });
 
   // Lesson 3: Career Role Exploration Canvas
   const [l3Roles, setL3Roles] = useState(() => {
     return (
-      savedState?.l3Roles || {
+      savedState?.l3Roles || startingWorksheet({
         role1Title: 'Software QA / Test Engineer',
         role1Field: 'Information Technology / Software Engineering',
         role1Purpose: 'Ensure software systems function reliably and meet user requirements before production release.',
@@ -263,14 +265,14 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
         altRole: 'Business Systems / Data Analyst',
         whyAlt: 'Keeps analytical data pathway open as a strong alternative for enterprise roles.',
         sevenDayAction: 'Complete a structured test plan for an open-source web application and log in GitHub.',
-      }
+      })
     );
   });
 
   // Lesson 4: Career Action Plan
   const [l4Plan, setL4Plan] = useState(() => {
     return (
-      savedState?.l4Plan || {
+      savedState?.l4Plan || startingWorksheet({
         priorityRole: 'Software QA / Test Engineer',
         altRole: 'Business Systems Analyst',
         goalStatement:
@@ -284,14 +286,14 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
         fallback: 'Shift to bite-sized 30-minute daily practice sessions using curated mobile flashcards and review notes.',
         reviewSchedule: 'Monthly on the 1st and 15th with college placement mentor.',
         commitmentSigned: true,
-      }
+      })
     );
   });
 
   // Lesson 5: Resume Evidence Inventory (Module 2, Lesson 1)
   const [l5Inventory, setL5Inventory] = useState(() => {
     return (
-      savedState?.l5Inventory || {
+      savedState?.l5Inventory || startingWorksheet({
         priorityRole: 'Junior Web Developer / QA Associate',
         altRole: 'Technical Support Specialist',
         fullName: 'Alex Morgan',
@@ -320,14 +322,14 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
         truthCheck1: true,
         truthCheck2: true,
         truthCheck3: true,
-      }
+      })
     );
   });
 
   // Lesson 6: Statement Bank & Professional Summary Builder (Module 2, Lesson 2)
   const [l6Statements, setL6Statements] = useState(() => {
     return (
-      savedState?.l6Statements || {
+      savedState?.l6Statements || startingWorksheet({
         summaryDraft1: 'Final-year BCA student with hands-on project experience in React and JavaScript. Developed teamwork and debugging skills through campus tech portal builds; seeking entry-level Web Developer opportunity.',
         summaryDraft2: 'Detail-oriented computer applications undergraduate with proven coursework in database systems and frontend engineering. Coordinated 4-member hackathon team; targeting software engineering internship.',
         summaryDraft3: 'Aspiring Software QA / Frontend Engineer skilled in HTML, CSS, React, and Python. Completed 2 verified academic applications with zero production defects; eager to contribute to product reliability.',
@@ -338,14 +340,14 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
         skillStatement1: 'Utilised Postman and Git to test 15 REST endpoints and resolve 8 concurrency bugs during 6th-semester capstone testing cycles.',
         verbAuditPassed: true,
         metricsVerified: true,
-      }
+      })
     );
   });
 
   // Lesson 7: Skills, Projects and Experience Draft 1 (Module 2, Lesson 3)
   const [l7Draft, setL7Draft] = useState(() => {
     return (
-      savedState?.l7Draft || {
+      savedState?.l7Draft || startingWorksheet({
         techSkills: ['JavaScript (ES6+)', 'React 19', 'HTML5 & CSS3', 'Python Basics', 'SQL / SQLite'],
         digitalTools: ['Git & GitHub', 'VS Code', 'Microsoft Excel (Data Sorting & Charts)', 'Postman'],
         employabilitySkills: ['Cross-functional Collaboration', 'Analytical Problem Solving', 'Technical Documentation'],
@@ -367,14 +369,14 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
           'Assisted store owner with vendor order coordination and stock replenishment scheduling.'
         ],
         layoutStyle: 'Single-Column ATS Standard (Verdana / Inter, 10-11pt, 0.75-inch margins)',
-      }
+      })
     );
   });
 
   // Lesson 8: Tailoring, Reviewing and Verifying My Résumé (Module 2, Lesson 4)
   const [l8Tailor, setL8Tailor] = useState(() => {
     return (
-      savedState?.l8Tailor || {
+      savedState?.l8Tailor || startingWorksheet({
         targetJobTitle: 'Associate Software Engineer / Frontend Developer',
         targetCompany: 'TCS / Infosys Campus Recruitment',
         jobReq1: 'Solid proficiency in JavaScript, HTML5, CSS3, and modern web frameworks (React preferred)',
@@ -400,7 +402,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
           interviewDefensible: true,
         },
         auditApproved: true,
-      }
+      })
     );
   });
 
@@ -409,7 +411,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
 
   // Evidence submission state
   const [uploadedFile, setUploadedFile] = useState<UploadedFileInfo | null>(() => savedState?.uploadedFile || null);
-  const [confirmCertified, setConfirmCertified] = useState(true);
+  const [confirmCertified, setConfirmCertified] = useState(BRAND.SHOW_SAMPLE_CONTENT);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Sync to localStorage
@@ -467,7 +469,6 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
 
   const moduleIdForVideo = levelId <= 4 ? 1 : levelId <= 8 ? 2 : levelId <= 12 ? 3 : levelId <= 16 ? 4 : levelId <= 20 ? 5 : 6;
   const lessonInModule = levelId <= 4 ? levelId : levelId <= 8 ? levelId - 4 : levelId <= 12 ? levelId - 8 : levelId <= 16 ? levelId - 12 : levelId <= 20 ? levelId - 16 : levelId - 20;
-  const moduleName = MODULE_NAMES[moduleIdForVideo];
   const videoPath = `videos/Module${moduleIdForVideo}/Lesson${lessonInModule}/${language === 'kn' ? 'Kannada' : 'English'}.mp4`;
   const genericVideoSrc = videoUrl(videoPath);
   const [videoLoadFailed, setVideoLoadFailed] = useState(false);
@@ -486,6 +487,9 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     const targetLeft = activeTab.offsetLeft - 8;
     container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
   }, [currentStage]);
+
+  // Every step opens at its top, not where the previous one was scrolled to
+  useEffect(() => { document.getElementById('app-scroll')?.scrollTo(0, 0); }, [currentStage, levelId]);
 
   useEffect(() => { setVideoLoadFailed(false); setVideoProgress((prev) => (prev >= 90 ? prev : 0)); }, [genericVideoSrc]);
 
@@ -544,7 +548,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
   const handleStartOrResume = () => {
     sound.playTap();
     if (completedSteps.includes(6)) {
-      setCurrentStage('eval_pending');
+      setCurrentStage(BRAND.SHOW_SAMPLE_CONTENT ? 'eval_pending' : 'eval_approved');
       return;
     }
     switch (nextAvailableStep) {
@@ -587,9 +591,9 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
 
   const handleUploadSamplePDF = () => {
     setUploadedFile({
-      name: `Learner_Level${levelId}_${lesson.primaryEvidence.replace(/\s+/g, '_')}.pdf`,
-      size: '1.6 MB',
-      type: 'PDF Document',
+      name: lesson.primaryEvidence,
+      size: `Level ${lesson.numberStr}`,
+      type: 'Worksheet',
     });
     sound.playTap();
   };
@@ -604,6 +608,10 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     sound.playTap();
     setTimeout(() => {
       setIsSubmitting(false);
+      if (!BRAND.SHOW_SAMPLE_CONTENT) {
+        handleApproveLevel();
+        return;
+      }
       markStepDone(6);
       setCurrentStage('eval_pending');
       sound.playLevelSuccess();
@@ -623,24 +631,10 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     // Update global journey progress
     try {
       const raw = localStorage.getItem(JOURNEY_STORAGE_KEY);
-      let currentProgress: {
-        completedLevels: number[];
-        levelStars: Record<number, number>;
-        currentLevel: number;
-        passportUnlocked: boolean;
-        soundEnabled: boolean;
-        learnerName: string;
-      } = {
-        completedLevels: [1],
-        levelStars: { 1: 3 },
-        currentLevel: 2,
-        passportUnlocked: false,
-        soundEnabled: true,
-        learnerName: 'Alex Morgan',
-      };
+      let currentProgress = newJourney();
       if (raw) currentProgress = { ...currentProgress, ...JSON.parse(raw) };
       currentProgress.completedLevels = Array.from(new Set([...currentProgress.completedLevels, levelId]));
-      currentProgress.levelStars[levelId] = 3;
+      currentProgress.levelStars[levelId] = BRAND.SHOW_SAMPLE_CONTENT ? 3 : Math.max(currentProgress.levelStars[levelId] || 0, starsForQuiz(quizBest));
       currentProgress.currentLevel = Math.max(currentProgress.currentLevel, Math.min(24, levelId + 1));
       localStorage.setItem(JOURNEY_STORAGE_KEY, JSON.stringify(currentProgress));
       setJourneyProgress(currentProgress);
@@ -661,13 +655,13 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
 
   // 1. OVERVIEW
   const renderOverview = () => {
-    const stepsData = [
-      { id: 1, stage: 'objectives' as LessonStage, type: 'OBJECTIVES', duration: '2 MIN', title: 'Learning Objectives', desc: 'Pedagogical outcomes, framework & completion rules' },
-      { id: 2, stage: 'notes' as LessonStage, type: 'READING', duration: '5 MIN', title: 'Read Lesson Notes', desc: 'Bilingual conceptual guide (English & Kannada)' },
-      { id: 3, stage: 'video' as LessonStage, type: 'VIDEO', duration: '7 MIN', title: 'Watch Concept Video', desc: 'Bilingual script, key takeaways & simulation' },
-      { id: 4, stage: 'quiz' as LessonStage, type: 'CHECKPOINT', duration: '5 QS', title: 'Knowledge Check Quiz', desc: 'Scenario questions with 60% pass threshold' },
-      { id: 5, stage: 'activity' as LessonStage, type: 'WORKSHEET', duration: 'INTERACTIVE', title: lesson.primaryEvidence, desc: 'Complete verified digital reflection worksheet' },
-      { id: 6, stage: 'submission' as LessonStage, type: 'EVIDENCE', duration: 'UPLOAD', title: 'Submit Evidence', desc: 'Upload verified document for human rubric assessment' },
+    const stepsData: { id: number; stage: LessonStage; title: string; icon: IconName }[] = [
+      { id: 1, stage: 'objectives', title: 'Objectives', icon: 'star' },
+      { id: 2, stage: 'notes', title: 'Notes', icon: 'route' },
+      { id: 3, stage: 'video', title: 'Video', icon: 'video' },
+      { id: 4, stage: 'quiz', title: 'Quiz', icon: 'lightning' },
+      { id: 5, stage: 'activity', title: 'Worksheet', icon: 'edit' },
+      { id: 6, stage: 'submission', title: 'Evidence', icon: 'download' },
     ];
 
     const progressPct = Math.round((completedSteps.length / 6) * 100);
@@ -677,39 +671,34 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
         <section className="lvl1-hero-milestone" aria-label="Level Overview">
           <div className="lvl1-hero-milestone__pill-row">
             <span className="lvl1-xp-badge"><Icon name="lightning" size={13} /> +{lesson.xpReward} XP</span>
+            <span className="lvl1-xp-badge lvl1-time-badge"><Icon name="clock" size={13} /> {lesson.durationMin} min</span>
           </div>
 
           <h1 className="lvl1-hero-milestone__title">{lesson.title}</h1>
-          <p className="lvl1-hero-milestone__desc">{lesson.tagline}</p>
 
           <div className="lvl1-progress-bar-card">
             <div className="lvl1-progress-bar-head">
-              <span className="lvl1-progress-label">Level Completion</span>
+              <span className="lvl1-progress-label">{completedSteps.length} of 6 steps</span>
               <span className="lvl1-progress-val">{progressPct}%</span>
             </div>
             <div className="lvl1-progress-track">
               <div className="lvl1-progress-fill" style={{ width: `${progressPct}%` }} />
-            </div>
-            <div className="lvl1-progress-stats">
-              <span>{completedSteps.length} of 6 milestones done</span>
-              <span>{lesson.durationMin} mins total</span>
             </div>
           </div>
 
           <button className="lvl1-primary-btn lvl1-resume-btn" onClick={handleStartOrResume}>
              <Icon name="arrow-right" size={16} />
             {completedSteps.length === 0
-              ? 'Start this lesson now'
+              ? 'Start'
               : completedSteps.length === 6
-              ? 'View Review Status'
-              : `Resume Step ${nextAvailableStep}: ${stepsData[nextAvailableStep - 1]?.title}`}
+              ? BRAND.SHOW_SAMPLE_CONTENT ? 'See my review' : 'Finished'
+              : `Continue: ${stepsData[nextAvailableStep - 1]?.title}`}
           </button>
         </section>
 
         {/* Step List */}
         <section className="lvl1-step-list-section" aria-label="Milestone Steps">
-          <h2 className="lvl1-section-heading">Guided Learning Path</h2>
-          <div className="lvl1-step-cards-stack">
+          <div className="lvl1-tiles">
             {stepsData.map((s) => {
               const isDone = completedSteps.includes(s.id);
               const isCurrent = currentStepNum === s.id;
@@ -717,32 +706,16 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 <button
                   type="button"
                   key={s.id}
-                  className={`lvl1-step-card ${isDone ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}`}
+                  className={`lvl1-tile ${isDone ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}`}
                   onClick={() => {
                     sound.playTap();
                     setCurrentStage(s.stage);
                   }}
                   aria-current={isCurrent ? 'step' : undefined}
                 >
-                  <div className="lvl1-step-card__num-col">
-                    <span className="lvl1-step-badge">{isDone ? '✓' : `0${s.id}`}</span>
-                  </div>
-                  <div className="lvl1-step-card__content">
-                    <div className="lvl1-step-card__meta">
-                      <span className="lvl1-step-type">{s.type}</span>
-                      <span className="lvl1-step-dot">·</span>
-                      <span className="lvl1-step-time">{s.duration}</span>
-                    </div>
-                    <strong className="lvl1-step-title">{s.title}</strong>
-                    <p className="lvl1-step-desc">{s.desc}</p>
-                  </div>
-                  <div className="lvl1-step-card__status">
-                    {isDone ? (
-                      <span className="lvl1-status-pill lvl1-status-pill--done">Done</span>
-                    ) : (
-                      <span className="lvl1-status-pill lvl1-status-pill--pending">Open</span>
-                    )}
-                  </div>
+                  <span className="lvl1-tile__icon"><Icon name={s.icon} size={22} /></span>
+                  <strong>{s.title}</strong>
+                  {isDone && <span className="lvl1-tile__done" aria-label="Done">✓</span>}
                 </button>
               );
             })}
@@ -757,26 +730,14 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     return (
       <div className="lvl1-stage-view lvl1-objectives-view">
         <div className="lvl1-view-header">
-          <span className="lvl1-badge-kicker">STEP 01 OF 06 · {moduleName.toUpperCase()}</span>
-          <h2 className="lvl1-view-title">{lesson.title} Objectives</h2>
-          <p className="lvl1-view-subtitle">{lesson.subtitle}</p>
+          <h2 className="lvl1-view-title">What you will learn</h2>
         </div>
 
         <div className="lvl1-card-box">
-          <h3 className="lvl1-card-subtitle">
-            <Icon name="lightning" size={18} /> Lesson Purpose
-          </h3>
-          <p className="lvl1-card-body">{lesson.specification.purpose}</p>
-        </div>
-
-        <div className="lvl1-card-box">
-          <h3 className="lvl1-card-subtitle">
-            <Icon name="star" size={18} /> Learning Outcomes
-          </h3>
-          <ul className="lvl1-bullet-list">
+          <ul className="lvl1-checks">
             {lesson.specification.outcomes.map((o, idx) => (
               <li key={idx}>
-                <strong>✓ {o}</strong>
+                {o}
               </li>
             ))}
           </ul>
@@ -784,26 +745,22 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
 
         <div className="lvl1-card-box">
           <h3 className="lvl1-card-subtitle">
-            <Icon name="route" size={18} /> Core Framework
+            <Icon name="route" size={18} /> Remember this
           </h3>
-          <div className="lvl1-formula-box">
-            <code>{lesson.framework}</code>
-          </div>
+          <Flow text={lesson.framework} />
         </div>
 
-        <div className="lvl1-card-box">
-          <h3 className="lvl1-card-subtitle">
-            <Icon name="info" size={18} /> Locked Completion Rules
-          </h3>
+        <details className="lvl1-card-box lvl1-fold">
+          <summary><Icon name="info" size={18} /> How to pass</summary>
           <ul className="lvl1-rules-list">
             <li><strong>Video:</strong> {lesson.specification.lockedRules.video}</li>
             <li><strong>Notes:</strong> {lesson.specification.lockedRules.note}</li>
             <li><strong>Quiz:</strong> {lesson.specification.lockedRules.quiz}</li>
             <li><strong>Worksheet:</strong> {lesson.specification.lockedRules.worksheet}</li>
-            <li><strong>Human Review:</strong> {lesson.specification.lockedRules.humanReview}</li>
-            <li><strong>Progression:</strong> {lesson.specification.lockedRules.closure}</li>
+            {BRAND.SHOW_SAMPLE_CONTENT && <li><strong>Human Review:</strong> {lesson.specification.lockedRules.humanReview}</li>}
+            {BRAND.SHOW_SAMPLE_CONTENT && <li><strong>Progression:</strong> {lesson.specification.lockedRules.closure}</li>}
           </ul>
-        </div>
+        </details>
 
         <div className="lvl1-bottom-bar">
           <button
@@ -814,7 +771,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               setCurrentStage('notes');
             }}
           >
-            Mark Complete & Read Notes ➔
+            Next: Notes ➔
           </button>
         </div>
       </div>
@@ -829,29 +786,6 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     return (
       <div className="lvl1-stage-view lvl1-notes-view">
         <div className="lvl1-view-header">
-          <div className="lvl1-bilingual-switcher-row">
-            <span className="lvl1-badge-kicker">STEP 02 OF 06 · {moduleName.toUpperCase()}</span>
-            <div className="lvl1-lang-pills">
-              <button
-                className={`lvl1-lang-pill ${language === 'en' ? 'is-active' : ''}`}
-                onClick={() => {
-                  sound.playTap();
-                  setLanguage('en');
-                }}
-              >
-                English
-              </button>
-              <button
-                className={`lvl1-lang-pill ${language === 'kn' ? 'is-active' : ''}`}
-                onClick={() => {
-                  sound.playTap();
-                  setLanguage('kn');
-                }}
-              >
-                ಕನ್ನಡ (Kannada)
-              </button>
-            </div>
-          </div>
           <h2 className="lvl1-view-title">{isEn ? lesson.notes.titleEn : lesson.notes.titleKn}</h2>
         </div>
 
@@ -859,14 +793,11 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
           <p className="lvl1-card-body">{isEn ? lesson.notes.introEn : lesson.notes.introKn}</p>
         </div>
 
-        <div className="lvl1-formula-banner">
-          <span className="lvl1-formula-label">{isEn ? 'Core Framework' : 'ಸಂಪರ್ಕ ಚೌಕಟ್ಟು'}</span>
-          <span className="lvl1-formula-text">{isEn ? lesson.notes.formulaEn : lesson.notes.formulaKn}</span>
-        </div>
+        <Flow text={isEn ? lesson.notes.formulaEn : lesson.notes.formulaKn} />
 
         {sections.map((sec, idx) => (
-          <div key={idx} className="lvl1-card-box">
-            <h3 className="lvl1-card-subtitle">{sec.heading}</h3>
+          <details key={idx} className="lvl1-card-box lvl1-fold" open={idx === 0}>
+            <summary>{sec.heading}</summary>
             <p className="lvl1-card-body">{sec.body}</p>
             {sec.bulletList && (
               <ul className="lvl1-bullet-list">
@@ -875,7 +806,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 ))}
               </ul>
             )}
-          </div>
+          </details>
         ))}
 
         <div className="lvl1-quote-box">
@@ -892,7 +823,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               setCurrentStage('video');
             }}
           >
-            Mark Read & Watch Video ➔
+            Next: Video ➔
           </button>
         </div>
       </div>
@@ -907,35 +838,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     return (
       <div className="lvl1-stage-view lvl1-video-view">
         <div className="lvl1-view-header">
-          <div className="lvl1-bilingual-switcher-row">
-            <span className="lvl1-badge-kicker">STEP 03 OF 06 · MASTERCLASS VIDEO</span>
-            <div className="lvl1-lang-pills">
-              <button
-                className={`lvl1-lang-pill ${language === 'en' ? 'is-active' : ''}`}
-                onClick={() => {
-                  sound.playTap();
-                  setLanguage('en');
-                }}
-              >
-                English
-              </button>
-              <button
-                className={`lvl1-lang-pill ${language === 'kn' ? 'is-active' : ''}`}
-                onClick={() => {
-                  sound.playTap();
-                  setLanguage('kn');
-                }}
-              >
-                ಕನ್ನಡ
-              </button>
-            </div>
-          </div>
-          <h2 className="lvl1-view-title">{lesson.title} Masterclass</h2>
-          <p className="lvl1-view-subtitle">
-            {hasLiveVideo
-              ? `${formatDuration(liveVideoDuration)} masterclass`
-              : `About ${lesson.video.targetDuration} · captions available`}
-          </p>
+          <h2 className="lvl1-view-title">Watch</h2>
         </div>
 
         {/* Video Player Card — real MP4 with transcript fallback when file missing */}
@@ -945,7 +848,6 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               <CustomVideoPlayer
                 key={videoSrc}
                 src={videoSrc}
-                title={lesson.title}
                 language={language}
                 onLanguageChange={setLanguage}
                 expectedDuration={liveVideoDuration}
@@ -969,8 +871,8 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 <div className="lvl1-video-progress-fill" style={{ width: `${videoProgress}%` }} />
               </div>
               <div className="lvl1-video-meta-bar">
-                <span>Progress: {videoProgress}% ({language === 'en' ? 'English' : 'ಕನ್ನಡ'} · {formatDuration(liveVideoDuration)})</span>
-                <span>{videoProgress >= 90 ? '✓ Watch requirement fulfilled' : 'Must reach at least 90%'}</span>
+                <span>{videoProgress}% watched</span>
+                <span>{videoProgress >= 90 ? '✓ Done' : 'Goal 90%'}</span>
               </div>
             </>
           ) : (
@@ -996,18 +898,16 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 <div className="lvl1-video-progress-fill" style={{ width: `${videoProgress}%` }} />
               </div>
               <div className="lvl1-video-meta-bar">
-                <span>Progress: {videoProgress}% {videoLoadFailed ? '(transcript mode)' : ''}</span>
-                <span>{videoProgress >= 90 ? '✓ Watch requirement fulfilled' : 'Must reach at least 90%'}</span>
+                <span>{videoProgress}% watched</span>
+                <span>{videoProgress >= 90 ? '✓ Done' : 'Goal 90%'}</span>
               </div>
             </>
           )}
         </div>
 
         {/* Script Chapters */}
-        <div className="lvl1-card-box">
-          <h3 className="lvl1-card-subtitle">
-            <Icon name="info" size={18} /> Official Video Transcript & Script
-          </h3>
+        <details className="lvl1-card-box lvl1-fold">
+          <summary><Icon name="info" size={18} /> Read the script</summary>
           <div className="lvl1-script-sections-stack">
             {lesson.video.sections.map((sec) => (
               <div key={sec.step} className="lvl1-script-item">
@@ -1019,7 +919,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               </div>
             ))}
           </div>
-        </div>
+        </details>
 
         {/* Key Takeaways */}
         <div className="lvl1-card-box">
@@ -1042,7 +942,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               setCurrentStage('quiz');
             }}
           >
-            Mark Watched & Take Quiz ➔
+            Next: Quiz ➔
           </button>
         </div>
       </div>
@@ -1060,7 +960,6 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
       : lesson.quiz.questions.slice(0, quizCfg.drawCount);
     const q = questions[currentQuizIndex];
     const isEn = language === 'en';
-    const answeredCount = Object.keys(selectedAnswers).length;
     const attemptsUsed = quizAttempts;
     const attemptsLeft = Math.max(0, quizCfg.maxAttempts - attemptsUsed);
     const canRetake = attemptsLeft > 0;
@@ -1118,27 +1017,9 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     return (
       <div className="lvl1-stage-view lvl1-quiz-view">
         <div className="lvl1-view-header">
-          <div className="lvl1-bilingual-switcher-row">
-            <span className="lvl1-badge-kicker">STEP 04 OF 06 · KNOWLEDGE CHECKPOINT</span>
-            <div className="lvl1-lang-pills">
-              <button
-                className={`lvl1-lang-pill ${language === 'en' ? 'is-active' : ''}`}
-                onClick={() => setLanguage('en')}
-              >
-                English
-              </button>
-              <button
-                className={`lvl1-lang-pill ${language === 'kn' ? 'is-active' : ''}`}
-                onClick={() => setLanguage('kn')}
-              >
-                ಕನ್ನಡ
-              </button>
-            </div>
-          </div>
-          <h2 className="lvl1-view-title">{lesson.title} Quiz</h2>
+          <h2 className="lvl1-view-title">Quick quiz</h2>
           <p className="lvl1-view-subtitle">
-            {quizCfg.drawCount} random of {lesson.quiz.questions.length} questions · {quizCfg.passPercent}% to pass ·
-            {' '}{answeredCount}/{questions.length} answered · No negative marking
+            {quizCfg.passPercent}% to pass
             {quizBest > 0 ? ` · Best: ${quizBest}%` : ''}
           </p>
         </div>
@@ -1259,7 +1140,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   setCurrentStage('activity');
                 }}
               >
-                Proceed to Worksheet Activity ➔
+                Next: Worksheet ➔
               </button>
             ) : canRetake ? (
               <button className="lvl1-outline-btn" onClick={handleRetakeQuiz}>
@@ -1283,7 +1164,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                       setCurrentStage('activity');
                     }}
                   >
-                    Continue to Worksheet ➔
+                    Next: Worksheet ➔
                   </button>
                 </div>
               </>
@@ -1299,32 +1180,8 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     return (
       <div className="lvl1-stage-view lvl1-activity-view">
         <div className="lvl1-view-header">
-          <div className="lvl1-bilingual-switcher-row">
-            <span className="lvl1-badge-kicker">STEP 05 OF 06 · LEARNER WORKSHEET</span>
-            <div className="lvl1-lang-pills">
-              <button className={`lvl1-lang-pill ${language === 'en' ? 'is-active' : ''}`} onClick={() => setLanguage('en')}>
-                English
-              </button>
-              <button className={`lvl1-lang-pill ${language === 'kn' ? 'is-active' : ''}`} onClick={() => setLanguage('kn')}>
-                ಕನ್ನಡ
-              </button>
-            </div>
-          </div>
           <h2 className="lvl1-view-title">{lesson.primaryEvidence}</h2>
-          <p className="lvl1-view-subtitle">Complete your verified reflections. Drafts are automatically saved.</p>
-        </div>
-
-        {/* Worksheet Status & Autosave Toolbar */}
-        <div className="lvl1-worksheet-toolbar">
-          <div className="lvl1-worksheet-autosave-badge">
-            <span>✓</span> Auto-saved locally
-          </div>
-          <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>
-            {(() => {
-              const modLabel = levelId <= 4 ? '1 (Career Clarity)' : levelId <= 8 ? '2 (Résumé Readiness)' : levelId <= 12 ? '3 (Communication Readiness)' : levelId <= 16 ? '4 (Aptitude Readiness)' : levelId <= 20 ? '5 (Workplace Readiness)' : '6 (Interview Readiness)';
-              return `Module ${modLabel} Competency Artifact`;
-            })()}
-          </span>
+          <p className="lvl1-view-subtitle"><span className="lvl1-saved">✓ Saved as you type</span></p>
         </div>
 
         {/* LESSON 1 WORKSHEET */}
@@ -1482,7 +1339,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   type="text"
                   className="lvl1-input"
                   style={{ marginTop: '8px', marginBottom: '6px' }}
-                  value={l2Directions.dir1}
+                  value={l2Directions.dir1} placeholder="e.g. Software Quality Assurance / Testing Associate"
                   onChange={(e) => setL2Directions({ ...l2Directions, dir1: e.target.value })}
                 />
                 <textarea
@@ -1508,7 +1365,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   type="text"
                   className="lvl1-input"
                   style={{ marginTop: '8px', marginBottom: '6px' }}
-                  value={l2Directions.dir2}
+                  value={l2Directions.dir2} placeholder="e.g. Cloud Support / Technical Operations Specialist"
                   onChange={(e) => setL2Directions({ ...l2Directions, dir2: e.target.value })}
                 />
                 <textarea
@@ -1533,7 +1390,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 <input
                   type="text"
                   className="lvl1-input"
-                  value={l2Directions.nextAction}
+                  value={l2Directions.nextAction} placeholder="e.g. Interview two alumni working as QA engineers and document 5 daily tools they use."
                   onChange={(e) => setL2Directions({ ...l2Directions, nextAction: e.target.value })}
                 />
               </div>
@@ -1686,7 +1543,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   type="text"
                   className="lvl1-input"
                   style={{ marginBottom: '6px' }}
-                  value={l3Roles.priorityRole}
+                  value={l3Roles.priorityRole} placeholder="e.g. Software QA / Test Engineer"
                   onChange={(e) => setL3Roles({ ...l3Roles, priorityRole: e.target.value })}
                 />
                 <textarea
@@ -1701,7 +1558,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 <input
                   type="text"
                   className="lvl1-input"
-                  value={l3Roles.sevenDayAction}
+                  value={l3Roles.sevenDayAction} placeholder="e.g. Complete a structured test plan for an open-source web application and log in GitHub."
                   onChange={(e) => setL3Roles({ ...l3Roles, sevenDayAction: e.target.value })}
                 />
               </div>
@@ -1806,7 +1663,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 type="text"
                 className="lvl1-input"
                 style={{ marginBottom: '8px' }}
-                value={l4Plan.barrier}
+                value={l4Plan.barrier} placeholder="e.g. Time crunch during upcoming semester university examinations."
                 onChange={(e) => setL4Plan({ ...l4Plan, barrier: e.target.value })}
               />
               <label className="lvl1-field-label">Preventive / Fallback Action</label>
@@ -1814,14 +1671,14 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 type="text"
                 className="lvl1-input"
                 style={{ marginBottom: '8px' }}
-                value={l4Plan.fallback}
+                value={l4Plan.fallback} placeholder="e.g. Shift to bite-sized 30-minute daily practice sessions using curated mobile flashcards and review notes."
                 onChange={(e) => setL4Plan({ ...l4Plan, fallback: e.target.value })}
               />
               <label className="lvl1-field-label">Monthly Review Schedule</label>
               <input
                 type="text"
                 className="lvl1-input"
-                value={l4Plan.reviewSchedule}
+                value={l4Plan.reviewSchedule} placeholder="e.g. Monthly on the 1st and 15th with college placement mentor."
                 onChange={(e) => setL4Plan({ ...l4Plan, reviewSchedule: e.target.value })}
               />
             </div>
@@ -1862,7 +1719,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   <input
                     type="email"
                     className="lvl1-input"
-                    value={l5Inventory.email}
+                    value={l5Inventory.email} placeholder="your email"
                     onChange={(e) => setL5Inventory({ ...l5Inventory, email: e.target.value })}
                   />
                 </div>
@@ -1871,7 +1728,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   <input
                     type="tel"
                     className="lvl1-input"
-                    value={l5Inventory.phone}
+                    value={l5Inventory.phone} placeholder="your phone number"
                     onChange={(e) => setL5Inventory({ ...l5Inventory, phone: e.target.value })}
                   />
                 </div>
@@ -1881,7 +1738,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 <input
                   type="url"
                   className="lvl1-input"
-                  value={l5Inventory.portfolioUrl}
+                  value={l5Inventory.portfolioUrl} placeholder="link to your work"
                   onChange={(e) => setL5Inventory({ ...l5Inventory, portfolioUrl: e.target.value })}
                 />
               </div>
@@ -1896,7 +1753,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   <input
                     type="text"
                     className="lvl1-input"
-                    value={l5Inventory.degree}
+                    value={l5Inventory.degree} placeholder="e.g. Bachelor of Computer Applications (BCA)"
                     onChange={(e) => setL5Inventory({ ...l5Inventory, degree: e.target.value })}
                   />
                 </div>
@@ -1905,7 +1762,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   <input
                     type="text"
                     className="lvl1-input"
-                    value={l5Inventory.gradYear}
+                    value={l5Inventory.gradYear} placeholder="e.g. 2026"
                     onChange={(e) => setL5Inventory({ ...l5Inventory, gradYear: e.target.value })}
                   />
                 </div>
@@ -1916,7 +1773,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   <input
                     type="text"
                     className="lvl1-input"
-                    value={l5Inventory.institution}
+                    value={l5Inventory.institution} placeholder="e.g. Dayananda Sagar College, Bengaluru"
                     onChange={(e) => setL5Inventory({ ...l5Inventory, institution: e.target.value })}
                   />
                 </div>
@@ -1925,7 +1782,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   <input
                     type="text"
                     className="lvl1-input"
-                    value={l5Inventory.cgpa}
+                    value={l5Inventory.cgpa} placeholder="e.g. 8.4 / 10 (Verified)"
                     onChange={(e) => setL5Inventory({ ...l5Inventory, cgpa: e.target.value })}
                   />
                 </div>
@@ -2030,7 +1887,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 type="text"
                 className="lvl1-input"
                 style={{ marginBottom: '8px' }}
-                value={l5Inventory.techSkills}
+                value={l5Inventory.techSkills} placeholder="e.g. React, JavaScript (ES6+), HTML5/CSS3, Python basics, SQL, Git/GitHub"
                 onChange={(e) => setL5Inventory({ ...l5Inventory, techSkills: e.target.value })}
               />
               <label className="lvl1-field-label">Digital Tools & Software</label>
@@ -2038,7 +1895,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 type="text"
                 className="lvl1-input"
                 style={{ marginBottom: '8px' }}
-                value={l5Inventory.toolSkills}
+                value={l5Inventory.toolSkills} placeholder="e.g. VS Code, Postman, Microsoft Excel, Canva, Figma (Viewer)"
                 onChange={(e) => setL5Inventory({ ...l5Inventory, toolSkills: e.target.value })}
               />
               <label className="lvl1-field-label">Practical Experience / Non-Traditional Work Exposure</label>
@@ -2108,7 +1965,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   <textarea
                     className="lvl1-textarea"
                     rows={3}
-                    value={opt.value}
+                    value={opt.value} placeholder="e.g. What you did, and the result"
                     onChange={(e) => setL6Statements({ ...l6Statements, [opt.key]: e.target.value })}
                   />
                 </div>
@@ -2199,7 +2056,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 <input
                   type="text"
                   className="lvl1-input"
-                  value={l7Draft.techSkills.join(', ')}
+                  value={l7Draft.techSkills.join(', ')} placeholder="e.g. JavaScript (ES6+)"
                   onChange={(e) => setL7Draft({ ...l7Draft, techSkills: e.target.value.split(',').map((s) => s.trim()) })}
                 />
               </div>
@@ -2208,7 +2065,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 <input
                   type="text"
                   className="lvl1-input"
-                  value={l7Draft.digitalTools.join(', ')}
+                  value={l7Draft.digitalTools.join(', ')} placeholder="e.g. Git & GitHub"
                   onChange={(e) => setL7Draft({ ...l7Draft, digitalTools: e.target.value.split(',').map((s) => s.trim()) })}
                 />
               </div>
@@ -2217,7 +2074,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 <input
                   type="text"
                   className="lvl1-input"
-                  value={l7Draft.employabilitySkills.join(', ')}
+                  value={l7Draft.employabilitySkills.join(', ')} placeholder="e.g. Cross-functional Collaboration"
                   onChange={(e) => setL7Draft({ ...l7Draft, employabilitySkills: e.target.value.split(',').map((s) => s.trim()) })}
                 />
               </div>
@@ -2226,7 +2083,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 <input
                   type="text"
                   className="lvl1-input"
-                  value={l7Draft.languages.join(', ')}
+                  value={l7Draft.languages.join(', ')} placeholder="e.g. English (Professional Working)"
                   onChange={(e) => setL7Draft({ ...l7Draft, languages: e.target.value.split(',').map((s) => s.trim()) })}
                 />
               </div>
@@ -2240,7 +2097,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   type="text"
                   className="lvl1-input"
                   style={{ marginTop: '8px', marginBottom: '8px', fontWeight: 600 }}
-                  value={l7Draft.proj1Heading}
+                  value={l7Draft.proj1Heading} placeholder="e.g. Campus Recruitment & Assessment Web Portal | React, TypeScript, Vite"
                   onChange={(e) => setL7Draft({ ...l7Draft, proj1Heading: e.target.value })}
                 />
                 {l7Draft.proj1Bullets.map((bullet: string, bIdx: number) => (
@@ -2249,7 +2106,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                     className="lvl1-textarea"
                     rows={2}
                     style={{ marginBottom: '6px' }}
-                    value={bullet}
+                    value={bullet} placeholder="e.g. What you did, and the result"
                     onChange={(e) => {
                       const copy = [...l7Draft.proj1Bullets];
                       copy[bIdx] = e.target.value;
@@ -2265,7 +2122,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   type="text"
                   className="lvl1-input"
                   style={{ marginTop: '8px', marginBottom: '8px', fontWeight: 600 }}
-                  value={l7Draft.proj2Heading}
+                  value={l7Draft.proj2Heading} placeholder="e.g. Retail Inventory Stock Management System | Python, Flask, SQLite"
                   onChange={(e) => setL7Draft({ ...l7Draft, proj2Heading: e.target.value })}
                 />
                 {l7Draft.proj2Bullets.map((bullet: string, bIdx: number) => (
@@ -2274,7 +2131,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                     className="lvl1-textarea"
                     rows={2}
                     style={{ marginBottom: '6px' }}
-                    value={bullet}
+                    value={bullet} placeholder="e.g. What you did, and the result"
                     onChange={(e) => {
                       const copy = [...l7Draft.proj2Bullets];
                       copy[bIdx] = e.target.value;
@@ -2291,7 +2148,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 type="text"
                 className="lvl1-input"
                 style={{ marginBottom: '8px', fontWeight: 600 }}
-                value={l7Draft.expHeading}
+                value={l7Draft.expHeading} placeholder="e.g. Practical Experience — Family Retail Enterprise Operations | Bengaluru, India (2024–Present)"
                 onChange={(e) => setL7Draft({ ...l7Draft, expHeading: e.target.value })}
               />
               {l7Draft.expBullets.map((b: string, idx: number) => (
@@ -2300,7 +2157,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   className="lvl1-textarea"
                   rows={2}
                   style={{ marginBottom: '6px' }}
-                  value={b}
+                  value={b} placeholder="e.g. What you did, and the result"
                   onChange={(e) => {
                     const copy = [...l7Draft.expBullets];
                     copy[idx] = e.target.value;
@@ -2317,7 +2174,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                 type="text"
                 className="lvl1-input"
                 disabled
-                value={l7Draft.layoutStyle}
+                value={l7Draft.layoutStyle} placeholder="e.g. Single-Column ATS Standard (Verdana / Inter, 10-11pt, 0.75-inch margins)"
               />
             </div>
           </div>
@@ -2336,7 +2193,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   <input
                     type="text"
                     className="lvl1-input"
-                    value={l8Tailor.targetJobTitle}
+                    value={l8Tailor.targetJobTitle} placeholder="e.g. Associate Software Engineer / Frontend Developer"
                     onChange={(e) => setL8Tailor({ ...l8Tailor, targetJobTitle: e.target.value })}
                   />
                 </div>
@@ -2345,7 +2202,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                   <input
                     type="text"
                     className="lvl1-input"
-                    value={l8Tailor.targetCompany}
+                    value={l8Tailor.targetCompany} placeholder="e.g. TCS / Infosys Campus Recruitment"
                     onChange={(e) => setL8Tailor({ ...l8Tailor, targetCompany: e.target.value })}
                   />
                 </div>
@@ -2365,7 +2222,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                       <input
                         type="text"
                         className="lvl1-input"
-                        value={l8Tailor.jobReq1}
+                        value={l8Tailor.jobReq1} placeholder="e.g. Solid proficiency in JavaScript, HTML5, CSS3, and modern web frameworks (React preferred)"
                         onChange={(e) => setL8Tailor({ ...l8Tailor, jobReq1: e.target.value })}
                       />
                     </td>
@@ -2373,7 +2230,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                       <textarea
                         className="lvl1-textarea"
                         rows={2}
-                        value={l8Tailor.jobReq1Evidence}
+                        value={l8Tailor.jobReq1Evidence} placeholder="e.g. Built 2 production-grade React web apps (Campus Portal & Inventory Tracker) hosted on GitHub."
                         onChange={(e) => setL8Tailor({ ...l8Tailor, jobReq1Evidence: e.target.value })}
                       />
                     </td>
@@ -2381,7 +2238,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                       <input
                         type="text"
                         className="lvl1-input"
-                        value={l8Tailor.jobReq1Placement}
+                        value={l8Tailor.jobReq1Placement} placeholder="e.g. Top Skills section + Project 1 primary bullets."
                         onChange={(e) => setL8Tailor({ ...l8Tailor, jobReq1Placement: e.target.value })}
                       />
                     </td>
@@ -2391,7 +2248,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                       <input
                         type="text"
                         className="lvl1-input"
-                        value={l8Tailor.jobReq2}
+                        value={l8Tailor.jobReq2} placeholder="e.g. Strong debugging abilities, unit testing awareness, and collaboration in Git version control"
                         onChange={(e) => setL8Tailor({ ...l8Tailor, jobReq2: e.target.value })}
                       />
                     </td>
@@ -2399,7 +2256,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                       <textarea
                         className="lvl1-textarea"
                         rows={2}
-                        value={l8Tailor.jobReq2Evidence}
+                        value={l8Tailor.jobReq2Evidence} placeholder="e.g. Documented 15 manual test suites and handled 20+ Git PR merges in academic capstone project."
                         onChange={(e) => setL8Tailor({ ...l8Tailor, jobReq2Evidence: e.target.value })}
                       />
                     </td>
@@ -2407,7 +2264,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                       <input
                         type="text"
                         className="lvl1-input"
-                        value={l8Tailor.jobReq2Placement}
+                        value={l8Tailor.jobReq2Placement} placeholder="e.g. Project 1 bullet 3 + Tools section (Git, GitHub, Postman)."
                         onChange={(e) => setL8Tailor({ ...l8Tailor, jobReq2Placement: e.target.value })}
                       />
                     </td>
@@ -2417,7 +2274,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                       <input
                         type="text"
                         className="lvl1-input"
-                        value={l8Tailor.jobReq3}
+                        value={l8Tailor.jobReq3} placeholder="e.g. Clear verbal and written communication with ability to explain technical decisions"
                         onChange={(e) => setL8Tailor({ ...l8Tailor, jobReq3: e.target.value })}
                       />
                     </td>
@@ -2425,7 +2282,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                       <textarea
                         className="lvl1-textarea"
                         rows={2}
-                        value={l8Tailor.jobReq3Evidence}
+                        value={l8Tailor.jobReq3Evidence} placeholder="e.g. Delivered 6th-sem capstone seminar presentation evaluated in top 5% of department."
                         onChange={(e) => setL8Tailor({ ...l8Tailor, jobReq3Evidence: e.target.value })}
                       />
                     </td>
@@ -2433,7 +2290,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
                       <input
                         type="text"
                         className="lvl1-input"
-                        value={l8Tailor.jobReq3Placement}
+                        value={l8Tailor.jobReq3Placement} placeholder="e.g. Professional Summary + Academic Achievements section."
                         onChange={(e) => setL8Tailor({ ...l8Tailor, jobReq3Placement: e.target.value })}
                       />
                     </td>
@@ -2448,7 +2305,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               <textarea
                 className="lvl1-textarea"
                 rows={3}
-                value={l8Tailor.tailoredSummary}
+                value={l8Tailor.tailoredSummary} placeholder="e.g. Final-year BCA student with verified competency in React, TypeScript, and responsive web development. Co-developed campus portal handling 1,200 student records with zero downtime; eager to contribute technical discipline and clean code as an Associate Software Engineer."
                 onChange={(e) => setL8Tailor({ ...l8Tailor, tailoredSummary: e.target.value })}
               />
             </div>
@@ -2617,7 +2474,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               setCurrentStage('submission');
             }}
           >
-            Review & Prepare Evidence Document ➔
+            Next: Evidence ➔
           </button>
         </div>
       </div>
@@ -2629,16 +2486,11 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
     return (
       <div className="lvl1-stage-view lvl1-submission-view">
         <div className="lvl1-view-header">
-          <span className="lvl1-badge-kicker">STEP 06 OF 06 · EVIDENCE SUBMISSION</span>
-          <h2 className="lvl1-view-title">Submit {lesson.primaryEvidence}</h2>
-          <p className="lvl1-view-subtitle">Upload your verified reflection document for human evaluation.</p>
+          <h2 className="lvl1-view-title">{BRAND.SHOW_SAMPLE_CONTENT ? 'Send your work' : 'Finish this level'}</h2>
         </div>
 
         {/* Document Status Card */}
         <div className="lvl1-card-box">
-          <h3 className="lvl1-card-subtitle">
-            <Icon name="ticket" size={18} /> Worksheet Document Status
-          </h3>
           {uploadedFile ? (
             <div className="lvl1-uploaded-file-banner">
               <div className="lvl1-file-icon-box">
@@ -2646,7 +2498,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               </div>
               <div className="lvl1-file-info-col">
                 <strong className="lvl1-file-name">{uploadedFile.name}</strong>
-                <span className="lvl1-file-meta">{uploadedFile.size} · {uploadedFile.type} · Ready for evaluation</span>
+                <span className="lvl1-file-meta">{uploadedFile.size} · {uploadedFile.type} · Ready</span>
               </div>
               <button
                 className="lvl1-file-remove-btn"
@@ -2658,25 +2510,23 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
             </div>
           ) : (
             <div className="lvl1-upload-empty-box">
-              <p>No document attached yet. You can auto-generate from your worksheet or attach an external PDF/Image.</p>
+              <p>{BRAND.SHOW_SAMPLE_CONTENT ? 'Add your worksheet as a file.' : 'Add the worksheet you filled in.'}</p>
               <div className="lvl1-upload-actions-row">
                 <button className="lvl1-outline-btn" onClick={handleUploadSamplePDF}>
-                  <Icon name="ticket" size={16} /> Auto-Generate from Worksheet
+                  <Icon name="ticket" size={16} /> Use my worksheet
                 </button>
-                <label className="lvl1-primary-btn lvl1-file-picker-label">
-                  <span style={{ marginRight: 6 }}>↑</span> Browse PDF/Image
+                {BRAND.SHOW_SAMPLE_CONTENT && (<label className="lvl1-primary-btn lvl1-file-picker-label">
+                  <span style={{ marginRight: 6 }}>↑</span> Choose a file
                   <input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={handleFileUpload} style={{ display: 'none' }} />
-                </label>
+                </label>)}
               </div>
             </div>
           )}
         </div>
 
         {/* Human Review Rubric Preview */}
-        <div className="lvl1-card-box">
-          <h3 className="lvl1-card-subtitle">
-            <Icon name="star" size={18} /> Evaluation Rubric Preview (Score: 10 pts · Pass: 6/10)
-          </h3>
+        {BRAND.SHOW_SAMPLE_CONTENT && (<details className="lvl1-card-box lvl1-fold">
+          <summary><Icon name="star" size={18} /> How it is scored</summary>
           <ul className="lvl1-bullet-list">
             {lesson.rubric.criteria.map((c, idx) => (
               <li key={idx}>
@@ -2684,7 +2534,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               </li>
             ))}
           </ul>
-        </div>
+        </details>)}
 
         {/* Declaration */}
         <div className="lvl1-card-box">
@@ -2695,7 +2545,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               onChange={(e) => setConfirmCertified(e.target.checked)}
             />
             <span>
-              <strong>Declaration / ಘೋಷಣೆ:</strong> These answers and evidence reflect my genuine experiences. I understand AERS evaluates submissions with human verification before progression.
+              <strong>Declaration / ಘೋಷಣೆ:</strong> These answers and evidence reflect my genuine experiences.{BRAND.SHOW_SAMPLE_CONTENT && ' I understand AERS evaluates submissions with human verification before progression.'}
             </span>
           </label>
         </div>
@@ -2707,7 +2557,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
             disabled={!uploadedFile || !confirmCertified || isSubmitting}
             onClick={handleSubmitEvidence}
           >
-            {isSubmitting ? 'Submitting to Evaluation Queue...' : `Submit Level ${lesson.numberStr} for Review ➔`}
+            {isSubmitting ? 'Saving...' : BRAND.SHOW_SAMPLE_CONTENT ? 'Submit ➔' : 'Finish level ➔'}
           </button>
         </div>
       </div>
@@ -2786,6 +2636,25 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
 
   // 10. EVAL APPROVED
   const renderEvalApproved = () => {
+    if (!BRAND.SHOW_SAMPLE_CONTENT) {
+      const stars = starsForQuiz(quizBest);
+      return (
+        <div className="lvl1-stage-view lvl1-status-view">
+          <div className="lvl1-status-banner-card is-approved">
+            <div className="lvl1-status-badge-icon">🎉</div>
+            <h2 className="lvl1-status-title">Level {lesson.numberStr} done!</h2>
+            <div className="lvl1-award-card">
+              <div className="lvl1-award-star" aria-label={`${stars} of 3 stars`}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</div>
+              <strong>+ {lesson.xpReward} XP</strong>
+              <span>Saved to your account</span>
+            </div>
+            <button className="lvl1-primary-btn lvl1-continue-btn" onClick={handleContinueNextLevel}>
+              {levelId < 24 ? 'Next level ➔' : 'Back to Journey ➔'}
+            </button>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="lvl1-stage-view lvl1-status-view">
         <div className="lvl1-status-banner-card is-approved">
@@ -2847,38 +2716,15 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
             ←
           </button>
           <div className="lvl1-nav-titles">
-            <h1 className="lvl1-nav-title">{lesson.title}</h1>
+            <h1 className="lvl1-nav-title">Level {lesson.numberStr}</h1>
           </div>
           <div className="lvl1-nav-actions">
-            <span className="lang-badge-pill">{language.toUpperCase()}</span>
-          </div>
-        </div>
-
-        {/* Lesson selector — the current module's lessons, titles only */}
-        <div className="lvl1-module-levels-strip" role="tablist" aria-label={`Lessons in ${moduleName}`}>
-          {(() => {
-             const mod = moduleIdForVideo;
-            const map: Record<number, { id: number; label: string }[]> = {
-              1: [{ id: 1, label: 'Discovering Myself' }, { id: 2, label: 'Strengths-to-Career' }, { id: 3, label: 'Role Exploration' }, { id: 4, label: 'Career Action Plan' }],
-              2: [{ id: 5, label: 'Purpose of Résumé' }, { id: 6, label: 'Writing Strong Content' }, { id: 7, label: 'Skills & Projects' }, { id: 8, label: 'Tailoring & Review' }],
-              3: [{ id: 9, label: 'Professional Intro' }, { id: 10, label: 'Active Listening' }, { id: 11, label: 'Email/Chat/Call' }, { id: 12, label: 'GD & Presentation' }],
-              4: [{ id: 13, label: 'UPSV Method' }, { id: 14, label: 'Quantitative' }, { id: 15, label: 'Logical & Verbal' }, { id: 16, label: 'Strategy & Improvement' }],
-              5: [{ id: 17, label: 'Conduct' }, { id: 18, label: 'Teamwork' }, { id: 19, label: 'Ownership' }, { id: 20, label: 'Feedback & Ethics' }],
-              6: [{ id: 21, label: 'Interview Prep' }, { id: 22, label: 'HR & Behavioural' }, { id: 23, label: 'Technical & Situational' }, { id: 24, label: 'Mock & Verification' }],
-            };
-            return (map[mod] || map[1]).map((item) => (
-              <button
-                key={item.id}
-                className={`lvl1-level-tab-chip ${levelId === item.id ? 'is-active' : ''}`}
-                onClick={() => { sound.playTap(); navigate(`/journey/level/${item.id}`); }}
-                role="tab"
-                aria-selected={levelId === item.id}
-                title={item.label}
-              >
-                <span>{item.label}</span>
+            {['notes', 'video', 'quiz', 'activity'].includes(currentStage) && (
+              <button type="button" className="lang-badge-pill" aria-label="Change language" onClick={() => { sound.playTap(); setLanguage(language === 'en' ? 'kn' : 'en'); }}>
+                <Icon name="globe" size={14} /> {language === 'en' ? 'ಕನ್ನಡ' : 'English'}
               </button>
-            ));
-          })()}
+            )}
+          </div>
         </div>
 
         {/* 6-Stage Horizontal Navigation Tabs (the single progress indicator) */}
@@ -2890,7 +2736,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
             { id: 'video' as LessonStage, label: 'Video', icon: 'video' as IconName },
             { id: 'quiz' as LessonStage, label: 'Quiz', icon: 'lightning' as IconName },
             { id: 'activity' as LessonStage, label: 'Worksheet', icon: 'edit' as IconName },
-            { id: 'submission' as LessonStage, label: 'Evidence & Eval', icon: 'download' as IconName },
+            { id: 'submission' as LessonStage, label: 'Evidence', icon: 'download' as IconName },
           ].map((tab) => {
             const isActive =
               currentStage === tab.id ||
@@ -2900,6 +2746,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
               <button
                 key={tab.id}
                 className={`lvl1-stage-tab-btn ${isActive ? 'is-active' : ''}`}
+                aria-label={tab.label}
                 aria-current={isActive ? 'step' : undefined}
                 onClick={() => {
                   sound.playTap();
@@ -2923,7 +2770,7 @@ export function LessonDetailScreen({ levelId: propLevelId }: { levelId?: number 
         {currentStage === 'quiz' && renderQuiz()}
         {currentStage === 'activity' && renderActivity()}
         {currentStage === 'submission' && renderSubmission()}
-        {currentStage === 'eval_pending' && renderEvalPending()}
+        {currentStage === 'eval_pending' && (BRAND.SHOW_SAMPLE_CONTENT ? renderEvalPending() : renderEvalApproved())}
         {currentStage === 'eval_revision' && renderEvalRevision()}
         {currentStage === 'eval_approved' && renderEvalApproved()}
       </main>

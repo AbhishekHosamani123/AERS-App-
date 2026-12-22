@@ -9,7 +9,7 @@
 .account__header {
   background:
     linear-gradient(180deg, rgba(15, 23, 42, 0.1) 0%, rgba(15, 23, 42, 0.5) 100%),
-    url('../assets/banner.png') center 40% / cover no-repeat;
+    url('../assets/banner.jpg') center 40% / cover no-repeat;
   color: #fff;
   padding: 30px 20px 26px;
   min-height: 140px;
@@ -665,3 +665,18 @@
   line-height: 1.4;
 }
 
+
+/* Rows: name and badge on one line, description under it, nothing cut short */
+.menurow__line { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
+.menurow__label-text { white-space: normal; overflow: visible; }
+.menurow__badge { margin-left: 0; padding: 3px 8px; font-size: 10px; line-height: 1.1; white-space: nowrap; transform: none; }
+.menurow__hint { display: block; max-width: none; margin-top: 2px; font-weight: 500; line-height: 1.35; white-space: normal; overflow: visible; }
+.account__passport-badge { white-space: nowrap; }
+.account__passport-badge > svg { flex: none; }
+
+/* ---- Pop-ups use the full width: the sheet already has its own margin ---- */
+.account__passport-sheet-content, .account__resume-modal, .account__jobs-list, .account__cert-modal, .account__mentor-modal { padding: 0; }
+.account__cert-footer { gap: 12px; }
+.account__cert-footer code { white-space: nowrap; }
+
+.account__initial { display: grid; place-items: center; background: linear-gradient(135deg, #0066f5, #38bdf8); color: #fff; font-size: 30px; font-weight: 800; }

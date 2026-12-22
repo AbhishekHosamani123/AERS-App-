@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { assetUrl } from '../../utils/assetPath';
 import './LeaderboardPodium.css';
@@ -81,12 +81,33 @@ export function LeaderboardPodium() {
   const [expanded, setExpanded] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<LeaderboardStudent | null>(null);
 
+  /* The entrance plays when the photos are ready and the card is on screen, so nobody misses it. */
+  const cardRef = useRef<HTMLElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    let live = true;
+    let seen: IntersectionObserver | undefined;
+    const photos = [...card.querySelectorAll<HTMLImageElement>('.podium-avatar-img')].map((i) => i.decode?.().catch(() => {}));
+    void Promise.race([Promise.all(photos), new Promise((done) => setTimeout(done, 1500))]).then(() => {
+      if (!live) return;
+      seen = new IntersectionObserver((e) => {
+        if (!e.some((x) => x.isIntersecting)) return;
+        setReady(true);
+        seen?.disconnect();
+      }, { threshold: 0.25 });
+      seen.observe(card);
+    });
+    return () => { live = false; seen?.disconnect(); };
+  }, []);
+
   const rank1 = TOP_3_STUDENTS[0];
   const rank2 = TOP_3_STUDENTS[1];
   const rank3 = TOP_3_STUDENTS[2];
 
   return (
-    <section className="leaderboard-card" aria-label="Student Leaderboard">
+    <section ref={cardRef} className={`leaderboard-card ${ready ? '' : 'is-waiting'}`} aria-label="Student Leaderboard">
       {/* Subtle entrance shine sweep */}
       <div className="leaderboard-card__shine-sweep" aria-hidden="true" />
 
@@ -129,7 +150,6 @@ export function LeaderboardPodium() {
               <span className="spark-line spark-3" />
             </div>
           </div>
-          <p className="leaderboard-card__subtitle">Top learners advancing on their AERS Journey</p>
         </div>
       </div>
 

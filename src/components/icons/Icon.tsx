@@ -35,6 +35,8 @@ export type IconName =
   | 'ticket'
   | 'offer'
   | 'help'
+  | 'chat'
+  | 'copy'
   | 'user'
   | 'phone'
   | 'mail'
@@ -276,6 +278,18 @@ const glyphs: Record<IconName, Glyph> = {
         strokeWidth={strokeWidth}
         strokeLinejoin="round"
       />
+    </g>
+  ),
+  chat: ({ strokeWidth }: GlyphProps) => (
+    <g strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 6h16a3.5 3.5 0 0 1 3.5 3.5v9A3.5 3.5 0 0 1 24 22H15l-6 5v-5H8a3.5 3.5 0 0 1-3.5-3.5v-9A3.5 3.5 0 0 1 8 6Z" />
+      <path d="M11 14h.01M16 14h.01M21 14h.01" strokeWidth={Number(strokeWidth) * 1.6} />
+    </g>
+  ),
+  copy: ({ strokeWidth }: GlyphProps) => (
+    <g strokeWidth={strokeWidth} strokeLinejoin="round">
+      <rect x="11" y="11" width="16" height="16" rx="3" />
+      <path d="M21 11V8a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3" />
     </g>
   ),
   help: ({ strokeWidth }: GlyphProps) => (

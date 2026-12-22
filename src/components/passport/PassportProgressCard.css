@@ -161,3 +161,17 @@
   border-radius: 999px;
   transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* Phone fit: name on top at full width, score and bar under it */
+.learning-progress-card__badge, .learning-progress-card__action { white-space: nowrap; }
+@media (max-width: 420px) {
+  .learning-progress-card__head { flex-wrap: wrap; gap: 6px 10px; }
+  .learning-progress-card__item { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: start; }
+  .learning-progress-card__details { min-width: 0; }
+  .learning-progress-card__metrics { grid-column: 2; width: auto; min-width: 0; max-width: none; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: baseline; text-align: left; }
+  .learning-progress-card__metric-label { text-align: right; white-space: nowrap; }
+  .learning-progress-card__track { grid-column: 1 / -1; width: 100%; }
+}
+
+.account__passport-sheet-content .learning-progress-card { padding: 0; border: 0; box-shadow: none; background: none; }
+@media (max-width: 480px) { .learning-progress-card__item { row-gap: 0; } .learning-progress-card__item-title { text-align: left; } .learning-progress-card__details { align-self: center; justify-self: start; } .learning-progress-card__metrics { margin-top: -4px; } }

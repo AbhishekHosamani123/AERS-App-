@@ -1,3 +1,5 @@
+> **Out of date.** The app now has real accounts and loads from the live site. Follow [PUBLISH.md](PUBLISH.md) instead.
+
 # AERS App — Bus Ticket Booking (RedBus-style UX Clone)
 
 A fully working, mobile-first **bus ticket booking application** rebuilt as clean, maintainable source code. Built as an educational prototype reproducing the UX patterns, layouts, and design language of India's leading bus-booking app — with **zero proprietary assets** (no RedBus logo, name, trademarks, or copyrighted images). All operators, offers, prices, and copy are fictional placeholders, easy to rebrand.

@@ -1,3 +1,5 @@
+> **Out of date.** The app now has real accounts and loads from the live site. Follow [PUBLISH.md](PUBLISH.md) instead.
+
 # iOS App for Students — Required Steps & Runbook
 
 **Goal:** a real, installable AERS app for iPhone users (students/clients), the same

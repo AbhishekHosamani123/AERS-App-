@@ -47,7 +47,7 @@ export function PodiumNode({ level, status, stars, onClick, isShaking }: PodiumN
       role="button"
       tabIndex={0}
       aria-label={`Level ${level.numberStr}: ${level.title} - ${
-        isCompleted ? 'Completed' : isCurrent ? 'Active Level' : 'Locked'
+        isCompleted ? 'Completed' : isCurrent ? 'Active Level' : isUnlocked ? 'Open' : 'Locked'
       }`}
     >
       {/* 3 Gold Stars Floating Above */}
@@ -67,7 +67,7 @@ export function PodiumNode({ level, status, stars, onClick, isShaking }: PodiumN
 
       {/* Animated "You Are Here" Player Pin for Current Active Level */}
       {isCurrent && (
-        <div className="podium-node__player-pin">
+        <div className={`podium-node__player-pin ${level.pxX < 150 ? 'is-right' : ''}`}>
           <div className="podium-player-badge">
             <span className="podium-player-pulse" />
             <span className="podium-player-icon">🚀</span>

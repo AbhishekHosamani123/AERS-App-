@@ -1,25 +1,13 @@
-/** Auth store: mock login via phone + OTP, persisted in localStorage. */
+/** The logged-in student's name and email. lib/cloud.ts writes it after login, before any screen opens. */
 
+import { rpc } from '../lib/backend';
 import { persistence } from '../services/api';
 import type { AuthSession, UserProfile } from '../types';
 import { createStore } from './createStore';
 
 const KEY = persistence.authKey;
 
-const DEFAULT_SESSION: AuthSession = {
-  phone: '9876543210',
-  name: 'Krishna',
-  email: 'krishna@aers.in',
-};
-
-function load(): AuthSession | null {
-  const saved = persistence.read<AuthSession | null>(KEY, null);
-  if (!saved) {
-    persistence.write(KEY, DEFAULT_SESSION);
-    return DEFAULT_SESSION;
-  }
-  return saved;
-}
+const load = () => persistence.read<AuthSession | null>(KEY, null);
 
 export const authStore = createStore<AuthSession | null>(load());
 
@@ -35,6 +23,7 @@ export function updateProfile(patch: Partial<UserProfile>) {
   const next = { ...cur, ...patch };
   authStore.setState(next);
   persistence.write(KEY, next);
+  if (patch.name) void rpc('update_profile', { p: { full_name: patch.name } }).catch(() => {});
 }
 
 export function useAuth() {

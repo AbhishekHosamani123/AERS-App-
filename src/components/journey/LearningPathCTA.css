@@ -372,3 +372,30 @@
 .learning-cta-card__cta-btn:hover .learning-cta-card__cta-arrow {
   transform: translateX(3px);
 }
+
+/* Phone fit: the compass keeps its corner, text never runs under it, three stats share the row equally */
+.learning-cta-card__stage-pill { white-space: nowrap; }
+.learning-cta-card__level-details { min-width: 0; }
+.learning-cta-card__stats-row { display: grid; grid-template-columns: 1fr 1px 1fr 1px 1fr; }
+.learning-cta-card__stat-col { min-width: 0; }
+@media (max-width: 400px) {
+  .learning-cta-card { padding: 20px 16px 16px; }
+  .learning-cta-card__compass-wrap { width: 104px; height: 98px; top: 34px; right: 6px; }
+  .learning-cta-card__module-title { font-size: 22px; padding-right: 100px; min-height: 53px; display: flex; align-items: center; }
+  .learning-cta-card__level-row { display: grid; grid-template-columns: 58px 1fr; column-gap: 12px; row-gap: 8px; }
+  .learning-cta-card__level-badge { width: 58px; height: 62px; }
+  .learning-cta-card__level-details { display: contents; }
+  .learning-cta-card__level-badge { grid-row: 1 / 3; }
+  .learning-cta-card__status-pill { justify-self: start; }
+  .learning-cta-card__level-title { font-size: 17px; }
+  .learning-cta-card__level-row { row-gap: 5px; }
+  .learning-cta-card__level-desc { grid-column: 1 / -1; font-size: 13px; }
+  .learning-cta-card__skills-wrap { gap: 6px; }
+  .learning-cta-card__skill-chip { font-size: 11px; padding: 5px 9px; gap: 4px; }
+  .learning-cta-card__stats-row { padding: 10px 4px; }
+  .learning-cta-card__stat-col { flex-direction: column; gap: 4px; padding: 0 2px; text-align: center; }
+}
+
+.learning-cta-card__stats-row { grid-template-columns: 1fr 1px 1fr; }
+.learning-cta-card__level-row { align-items: center; }
+@media (max-width: 400px) { .learning-cta-card__level-badge { grid-row: auto; } }

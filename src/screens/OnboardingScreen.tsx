@@ -97,7 +97,6 @@ export function OnboardingScreen() {
       >
         {allDone ? 'Complete onboarding & unlock Journey →' : 'Complete all checks to continue'}
       </button>
-      <p style={{ fontSize: 11, color: '#64748b', textAlign: 'center', marginTop: 8 }}>No Module 1 release while a critical hold remains — per Developer Matrix.</p>
     </div>
   );
 }

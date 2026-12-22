@@ -1,31 +1,19 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import '../design/tokens.css';
 import '../design/global.css';
-import { AppShell } from './AppShell';
-import { HomeScreen } from '../screens/HomeScreen';
-import { SearchResultsScreen } from '../screens/SearchResultsScreen';
-import { SeatSelectionScreen } from '../screens/SeatSelectionScreen';
-import { PassengerDetailsScreen } from '../screens/PassengerDetailsScreen';
-import { PaymentScreen } from '../screens/PaymentScreen';
-import { TicketScreen } from '../screens/TicketScreen';
-import { TripsScreen } from '../screens/TripsScreen';
-import { OffersScreen } from '../screens/OffersScreen';
-import { HelpScreen } from '../screens/HelpScreen';
-import { AccountScreen } from '../screens/AccountScreen';
-import { LoginScreen } from '../screens/LoginScreen';
-import { OtpScreen } from '../screens/OtpScreen';
-import { SettingsScreen } from '../screens/SettingsScreen';
-import { NotificationsScreen } from '../screens/NotificationsScreen';
-import { LessonDetailScreen } from '../screens/LessonDetailScreen';
-import { OnboardingScreen } from '../screens/OnboardingScreen';
-import { FinalDemonstrationScreen } from '../screens/FinalDemonstrationScreen';
-import { PassportScreen } from '../screens/PassportScreen';
-import { FacultyDashboard } from '../screens/faculty/FacultyDashboard';
-
 /* --font-family token used by global.css */
 import './fonts.css';
+import './AppShell.css';
+import { Button } from '../components/ui/Button';
+import { Toaster } from '../components/ui/Toaster';
+import { Logo } from '../components/brand/Logo';
+import { clearLocal, hasLocalCopy, load, startSaving } from '../lib/cloud';
+import { signOut, start, useSession } from '../lib/session';
+import { DeleteInfoScreen, PrivacyScreen } from '../screens/LegalScreen';
+import { ForgotScreen, LoginScreen, ResetScreen, SignupScreen } from '../screens/LoginScreen';
+import { OtpScreen } from '../screens/OtpScreen';
 
 /**
  * Inside the Android APK the app is served from file:///android_asset/www/,
@@ -34,83 +22,88 @@ import './fonts.css';
  */
 const Router = window.location.protocol === 'file:' ? HashRouter : BrowserRouter;
 
-/**
- * Mobile App Layout wrapper: Constrains only the student mobile app
- * to the phone frame viewport on desktop, full-bleed on mobile devices.
- */
-const StudentAppShellLayout = () => {
+/* The screens read saved data as they load, so they are only fetched once that data is in place. */
+let opened = false;
+const App = lazy(() => { opened = true; return import('./App'); });
+
+const DASHBOARD = /^\/(dashboard|faculty|admin)(\/|$)/;
+
+function Frame({ children }: { children: ReactNode }) {
+  return <div className="app-viewport"><div className="phonescreen"><main className="app-scroll">{children}</main><Toaster /></div></div>;
+}
+
+function Boot({ text, retry, leave }: { text?: string; retry?: () => void; leave?: () => void }) {
+  return <Frame><div className="boot" role="status"><Logo size={72} />{text && <p>{text}</p>}{retry && <Button onClick={retry}>Try again</Button>}{leave && <Button variant="text" onClick={leave}>Log out</Button>}</div></Frame>;
+}
+
+/** Only a logged-in student whose progress has been loaded reaches the app. */
+function Gate() {
+  const { status, me } = useSession();
+  const { pathname } = useLocation();
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => { void start(); }, []);
+
+  useEffect(() => {
+    if (status !== 'in' || !me || ready) return;
+    let live = true;
+    load(me).then(
+      () => {
+        if (!live) return;
+        // Screens opened earlier hold another person's data, or none. Start them fresh.
+        if (opened) window.location.replace('/home');
+        else setReady(true);
+        startSaving();
+      },
+      () => { if (live) setFailed(true); },
+    );
+    return () => { live = false; };
+  }, [status, me, ready, failed]);
+
+  useEffect(() => {
+    if (status !== 'out') return;
+    clearLocal();
+    setReady(false);
+  }, [status]);
+
+  // Offline, a student who already used this device can carry on. It is saved when the internet is back.
+  const offline = status === 'offline' && hasLocalCopy();
+  useEffect(() => {
+    if (status !== 'offline') return;
+    const again = () => void start();
+    window.addEventListener('online', again);
+    return () => window.removeEventListener('online', again);
+  }, [status]);
+
+  if ((ready && status !== 'out') || offline || (status === 'out' && DASHBOARD.test(pathname))) {
+    return <Suspense fallback={<Boot />}><App /></Suspense>;
+  }
+  if (status === 'offline') return <Boot text="You are offline. Connect to the internet, then try again." retry={() => void start()} />;
+  if (status === 'unconfigured') return <Boot text="AERS is not connected to its database yet." />;
+  if (failed) return <Boot text="We could not load your progress." retry={() => setFailed(false)} leave={() => void signOut().then(() => setFailed(false), () => {})} />;
+  if (status !== 'out') return <Boot />;
   return (
-    <div className="app-viewport">
-      <AppShell />
-    </div>
+    <Frame>
+      <Routes>
+        <Route path="/account/login" element={<LoginScreen />} />
+        <Route path="/account/otp" element={<OtpScreen />} />
+        <Route path="/signup" element={<SignupScreen />} />
+        <Route path="/forgot" element={<ForgotScreen />} />
+        <Route path="*" element={<Navigate to="/account/login" replace />} />
+      </Routes>
+    </Frame>
   );
-};
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Router>
       <Routes>
-        {/* ========================================================= */}
-        {/* COLLEGE FACULTY / PRINCIPAL / HOD WEB ANALYTICS DASHBOARD */}
-        {/* Full-width responsive web application (No mobile frame)    */}
-        {/* ========================================================= */}
-        <Route path="/dashboard" element={<FacultyDashboard />} />
-        <Route path="/faculty" element={<FacultyDashboard />} />
-        <Route path="/faculty/dashboard" element={<FacultyDashboard />} />
-        <Route path="/admin" element={<FacultyDashboard />} />
-
-        {/* ========================================================= */}
-        {/* STUDENT MOBILE APP EXPERIENCES                            */}
-        {/* ========================================================= */}
-        <Route element={<StudentAppShellLayout />}>
-          <Route path="/" element={<Navigate to="/home" replace />} />
-          <Route path="/home" element={<HomeScreen />} />
-          <Route path="/search" element={<SearchResultsScreen />} />
-          <Route path="/booking/seats" element={<SeatSelectionScreen />} />
-          <Route path="/booking/passengers" element={<PassengerDetailsScreen />} />
-          <Route path="/booking/payment" element={<PaymentScreen />} />
-          <Route path="/ticket/:bookingId" element={<TicketScreen />} />
-          <Route path="/trips" element={<TripsScreen />} />
-          <Route path="/journey" element={<TripsScreen />} />
-          <Route path="/journey/level/:levelId" element={<LessonDetailScreen />} />
-          <Route path="/journey/level-1" element={<LessonDetailScreen levelId={1} />} />
-          <Route path="/journey/level-2" element={<LessonDetailScreen levelId={2} />} />
-          <Route path="/journey/level-3" element={<LessonDetailScreen levelId={3} />} />
-          <Route path="/journey/level-4" element={<LessonDetailScreen levelId={4} />} />
-          <Route path="/journey/level-5" element={<LessonDetailScreen levelId={5} />} />
-          <Route path="/journey/level-6" element={<LessonDetailScreen levelId={6} />} />
-          <Route path="/journey/level-7" element={<LessonDetailScreen levelId={7} />} />
-          <Route path="/journey/level-8" element={<LessonDetailScreen levelId={8} />} />
-          <Route path="/journey/level-9" element={<LessonDetailScreen levelId={9} />} />
-          <Route path="/journey/level-10" element={<LessonDetailScreen levelId={10} />} />
-          <Route path="/journey/level-11" element={<LessonDetailScreen levelId={11} />} />
-          <Route path="/journey/level-12" element={<LessonDetailScreen levelId={12} />} />
-          <Route path="/journey/level-13" element={<LessonDetailScreen levelId={13} />} />
-          <Route path="/journey/level-14" element={<LessonDetailScreen levelId={14} />} />
-          <Route path="/journey/level-15" element={<LessonDetailScreen levelId={15} />} />
-          <Route path="/journey/level-16" element={<LessonDetailScreen levelId={16} />} />
-          <Route path="/journey/level-17" element={<LessonDetailScreen levelId={17} />} />
-          <Route path="/journey/level-18" element={<LessonDetailScreen levelId={18} />} />
-          <Route path="/journey/level-19" element={<LessonDetailScreen levelId={19} />} />
-          <Route path="/journey/level-20" element={<LessonDetailScreen levelId={20} />} />
-          <Route path="/journey/level-21" element={<LessonDetailScreen levelId={21} />} />
-          <Route path="/journey/level-22" element={<LessonDetailScreen levelId={22} />} />
-          <Route path="/journey/level-23" element={<LessonDetailScreen levelId={23} />} />
-          <Route path="/journey/level-24" element={<LessonDetailScreen levelId={24} />} />
-          <Route path="/onboarding" element={<OnboardingScreen />} />
-          <Route path="/journey/final-demonstration" element={<FinalDemonstrationScreen />} />
-          <Route path="/journey/passport" element={<PassportScreen />} />
-          <Route path="/offers" element={<OffersScreen />} />
-          <Route path="/help" element={<HelpScreen />} />
-          <Route path="/account" element={<AccountScreen />} />
-          <Route path="/passport" element={<Navigate to="/account?passport=true" replace />} />
-          <Route path="/account/passport" element={<Navigate to="/account?passport=true" replace />} />
-          <Route path="/account/login" element={<LoginScreen />} />
-          <Route path="/account/otp" element={<OtpScreen />} />
-          <Route path="/account/settings" element={<SettingsScreen />} />
-          <Route path="/notifications" element={<NotificationsScreen />} />
-          <Route path="*" element={<Navigate to="/home" replace />} />
-        </Route>
+        <Route path="/privacy" element={<Frame><PrivacyScreen /></Frame>} />
+        <Route path="/delete-account" element={<Frame><DeleteInfoScreen /></Frame>} />
+        <Route path="/reset" element={<Frame><ResetScreen /></Frame>} />
+        <Route path="*" element={<Gate />} />
       </Routes>
     </Router>
   </StrictMode>

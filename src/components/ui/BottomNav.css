@@ -57,3 +57,8 @@
   vertical-align: super;
   transform: translateY(-1px);
 }
+
+/* Five equal tabs: the badge floats, so it never pushes a label off the screen */
+.bottomnav__tab { min-width: 0; }
+.bottomnav__label { position: relative; white-space: nowrap; }
+.bottomnav__new { position: absolute; left: 100%; bottom: 100%; margin: 0 0 2px -8px; font-size: 9px; transform: none; }

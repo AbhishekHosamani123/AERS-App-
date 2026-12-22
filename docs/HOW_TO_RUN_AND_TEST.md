@@ -1,3 +1,5 @@
+> **Out of date.** The app now has real accounts and loads from the live site. Follow [PUBLISH.md](../PUBLISH.md) instead.
+
 # How to Open & Test the BusGo App — Beginner's Guide
 
 *You've never built an app before? This guide is for you. Follow it top to bottom.*

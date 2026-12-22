@@ -775,3 +775,17 @@
   flex-shrink: 0;
   margin-top: 1px;
 }
+
+/* Phone fit */
+.home__greeting-title { display: block; overflow-wrap: anywhere; }
+@media (max-width: 380px) {
+  .home__svctabs { gap: 2px; padding: 8px 4px; }
+  .home__svctab { padding-inline: 0; }
+  .home__svctab-label { font-size: 11px; letter-spacing: -0.35px; }
+}
+
+.home__scroll { padding: 14px 12px 20px; }
+.home__section-widget { padding-inline: 0; }
+
+/* Two shortcuts while the leaderboard and schedule are hidden */
+.home__svctabs:has(> :last-child:nth-child(2)) { grid-template-columns: 1fr 1fr; }

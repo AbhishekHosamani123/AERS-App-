@@ -1,3 +1,4 @@
+import { BRAND } from '../../branding/brand';
 /** Bottom navigation — 5 tabs matching the reference app structure. */
 
 import { NavLink } from 'react-router-dom';
@@ -36,9 +37,9 @@ function TabLink({ tab }: { tab: Tab }) {
 const TABS: Tab[] = [
   { to: '/home', label: 'Home', icon: 'home' },
   { to: '/trips', label: 'Journey', icon: 'ticket' },
-  { to: '/offers', label: 'Offers', icon: 'offer', badge: true },
-  { to: '/help', label: 'Help', icon: 'help' },
-  { to: '/account', label: 'My Account', icon: 'user' },
+  { to: '/offers', label: 'Offers', icon: 'offer', badge: BRAND.SHOW_SAMPLE_CONTENT },
+  { to: '/help', label: 'Help', icon: 'chat' },
+  { to: '/account', label: 'Account', icon: 'user' },
 ];
 
 export function BottomNav() {

@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BRAND } from '../branding/brand';
 import { AERS_LEVELS, AERS_MODULES } from '../data/journeyData';
 
 const JOURNEY_KEY = 'aers_journey_progress_v4';
 
-type DomainStatus = 'Verified' | 'Developing' | 'Evidence Pending';
+type DomainStatus = 'Complete' | 'Developing' | 'Not started';
 
 interface EriDomain {
   id: number;
@@ -30,9 +31,9 @@ const ERI_DOMAINS: EriDomain[] = [
 
 function domainStatus(d: EriDomain, completed: number[]): DomainStatus {
   const done = d.levels.filter((l) => completed.includes(l)).length;
-  if (done === d.levels.length) return 'Verified';
+  if (done === d.levels.length) return 'Complete';
   if (done > 0) return 'Developing';
-  return 'Evidence Pending';
+  return 'Not started';
 }
 
 export function PassportScreen() {
@@ -53,9 +54,9 @@ export function PassportScreen() {
   ).length;
 
   const statusChip = (s: DomainStatus) => {
-    const tone = s === 'Verified' ? '#16a34a' : s === 'Developing' ? '#d97706' : '#94a3b8';
+    const tone = s === 'Complete' ? '#16a34a' : s === 'Developing' ? '#d97706' : '#94a3b8';
     return {
-      background: s === 'Verified' ? '#f0fdf4' : s === 'Developing' ? '#fffbeb' : '#f8fafc',
+      background: s === 'Complete' ? '#f0fdf4' : s === 'Developing' ? '#fffbeb' : '#f8fafc',
       color: tone,
       border: `1px solid ${tone}44`,
     };
@@ -71,12 +72,8 @@ export function PassportScreen() {
       </button>
 
       <h1 style={{ fontSize: 20, fontWeight: 800, margin: '14px 0 4px' }}>
-        Week 16 — Final ERI, Employability Passport &amp; Progression Plan
+        Employability Passport
       </h1>
-      <p style={{ fontSize: 13, color: '#475569', margin: 0 }}>
-        7-domain ERI evidence conference. Passport labels: <strong>Verified</strong> / <strong>Developing</strong> /{' '}
-        <strong>Evidence Pending</strong>. Human-approved release only.
-      </p>
 
       {/* Status overview */}
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
@@ -86,13 +83,13 @@ export function PassportScreen() {
         </div>
         <div style={{ flex: 1, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 12px' }}>
           <strong style={{ fontSize: 18 }}>{modulesDone}/6</strong>
-          <div style={{ fontSize: 11, color: '#64748b' }}>Modules verified</div>
+          <div style={{ fontSize: 11, color: '#64748b' }}>Modules complete</div>
         </div>
       </div>
 
       {/* Seven ERI evidence domains */}
       <h3 style={{ fontSize: 14, margin: '18px 0 8px', color: '#0f172a' }}>
-        Seven ERI evidence domains
+        Your seven areas
       </h3>
       <div style={{ display: 'grid', gap: 8 }}>
         {ERI_DOMAINS.map((d) => {
@@ -106,12 +103,12 @@ export function PassportScreen() {
                   {st}
                 </span>
               </div>
-              <p style={{ fontSize: 12, color: '#475569', margin: '6px 0 0' }}>{d.evidence}</p>
             </div>
           );
         })}
       </div>
 
+      {BRAND.SHOW_SAMPLE_CONTENT && (<>
       {/* Validation & release */}
       <div style={{ marginTop: 14, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 14 }}>
         <h3 style={{ fontSize: 14, margin: '0 0 6px' }}>Validation &amp; release</h3>
@@ -135,11 +132,8 @@ export function PassportScreen() {
           issue the plan after the final evidence conference.
         </p>
       </div>
+      </>)}
 
-      <div style={{ marginTop: 14, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, padding: 12, fontSize: 11, color: '#64748b' }}>
-        <strong>Controls:</strong> ERI draft-only until approved; no invented numeric; passport sharing controlled; audit:
-        role/institution/cohort isolation; disclaimer: Transform does not guarantee a degree or job.
-      </div>
     </div>
   );
 }

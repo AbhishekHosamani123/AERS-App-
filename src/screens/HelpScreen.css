@@ -26,3 +26,5 @@
   overflow: hidden;
   position: relative;
 }
+
+.help-screen__main { height: auto; min-height: 0; }
